@@ -7,6 +7,7 @@
 .phpunit.cache
 /vendor/
 /tests/_output/*
+/tests/php-server.pid
 
 /nbproject/private/
 /.idea/

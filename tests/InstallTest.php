@@ -1,4 +1,5 @@
 <?php
+use Symfony\Component\Process\Process;
 
 require_once 'GuzzleHarness.php';
 
@@ -16,6 +17,39 @@ class InstallTest extends GuzzleHarness {
         removeCustomFiles();
     }
 
+    public static function setUpBeforeClass():void
+    {
+        // Configuration
+        $docRoot = __DIR__ . '/../';
+        $pidFile = __DIR__ . '/php-server.pid';
+
+        // Define the command
+        $command = sprintf(
+            'php -S %s:%d -t %s > /dev/null 2>&1 & echo $!',
+            self::$host,
+            self::$port,
+            escapeshellarg($docRoot)
+        );
+
+        // Use a shell to run the background command
+        $process = Process::fromShellCommandline($command);
+
+        $process->run();
+        sleep(1);
+
+        if (!$process->isSuccessful()) {
+            echo "Failed to start PHP server.\n";
+            exit(1);
+        }
+
+        $pid = trim($process->getOutput());
+        file_put_contents($pidFile, $pid);
+    }
+
+    public static function tearDownAfterClass():void
+    {
+        posix_kill((int) file_get_contents(__DIR__ . '/php-server.pid'), SIGTERM);
+    }
     private function getBodyAsString(mixed $body): string
     {
         return ((array) (string) $body)[0];
