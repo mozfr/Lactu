@@ -35,6 +35,23 @@ Your web server must use the `public/` folder as its document root.
 For development, `./run` starts the PHP built-in server on http://localhost:8082
 and `./run tests` runs the test suite (type `./run help` for all commands).
 
+Testing
+-------
+Install the dependencies with `composer install`, then:
+
+```bash
+composer test:all       # Run lint + unit tests with coverage (requires the Xdebug extension)
+composer test:unit      # Run unit tests (also available as `composer test`)
+composer test:unitcov   # Run unit tests + code coverage report (requires Xdebug)
+composer test:coverage  # Same, only display the end of the coverage report (requires Xdebug)
+composer test:lint      # Check that all PHP files are valid
+composer cache:clear    # Empty the cache folder
+```
+
+`./run tests` is a shortcut for `composer test:all`. The tests start their own
+PHP server on port 8084, and they erase `custom/config.yml` and `custom/people.opml`,
+so don't run them on an instance whose data you want to keep.
+
 Requirements
 ------------
 You will need a web hosting with at least PHP 8.4.
