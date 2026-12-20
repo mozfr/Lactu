@@ -3,7 +3,7 @@
 require_once __DIR__.'/../../app/app.php';
 require_once __DIR__.'/../../app/inc/auth.inc.php';
 
-if (!$csrf->verify($_POST['_csrf'], 'feedmanage')) {
+if (!$csrf->verify($_POST['_csrf'] ?? null, 'feedmanage')) {
     die('Invalid CSRF token!');
 }
 

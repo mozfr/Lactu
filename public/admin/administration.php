@@ -19,7 +19,17 @@ $header_extra = <<<"HTML"
 
 HTML;
 
+// Settings that weaken the security of the instance: say it loudly
+$warnings = '';
+if ($PlanetConfig->checkcerts === false) {
+    $warnings .= '<p class="error">' . h(_g('Warning: certificate checks are disabled (checkcerts: false), feeds are fetched without verifying the identity of the server.')) . '</p>';
+}
+if ($PlanetConfig->debug) {
+    $warnings .= '<p class="error">' . h(_g('Warning: debug mode is on (debug: true), turn it off on a public site.')) . '</p>';
+}
+
 $page_content = <<<"FRAGMENT"
+{$warnings}
 
             <div class="widget">
                 <h3>{$l10n->getString('Clear cache')}</h3>

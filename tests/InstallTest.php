@@ -161,8 +161,14 @@ class InstallTest extends GuzzleHarness {
         $this->assertSame('index.php', $res->getHeaderLine('Location'));
         $this->assertSame(200, $browser->get('/admin/')->getStatusCode());
 
-        // Logout
+        // Logout needs a POST with the CSRF token: a plain GET (a link, an <img>) does nothing
         $browser->get('/admin/logout.php');
+        $this->assertSame(200, $browser->get('/admin/')->getStatusCode());
+        $page = (string) $browser->get('/admin/')->getBody();
+        preg_match('#action="logout.php".*?name="_csrf" value="([0-9a-f]+)"#s', $page, $m);
+        $browser->post('/admin/logout.php', ['form_params' => ['_csrf' => 'forged']]);
+        $this->assertSame(200, $browser->get('/admin/')->getStatusCode());
+        $browser->post('/admin/logout.php', ['form_params' => ['_csrf' => $m[1]]]);
         $this->assertSame(302, $browser->get('/admin/')->getStatusCode());
     }
 
@@ -240,6 +246,39 @@ class InstallTest extends GuzzleHarness {
         $this->assertSame(400, $browser->get('/postload.php?url=file:///etc/passwd')->getStatusCode());
         $this->assertSame(400, $browser->get('/postload.php?url[]=http://a.example/')->getStatusCode());
         $this->assertStringContainsString('not allowed', (string) $browser->get('/postload.php?url=http://unknown.example/')->getBody());
+    }
+
+    public function test_purging_the_cache_needs_the_csrf_token(): void
+    {
+        $browser = $this->browser();
+        $this->install($browser, 'pw');
+        $browser->post('/admin/login.php', ['form_params' => ['password' => 'pw']]);
+
+        $marker = __DIR__ . '/../cache/purge-test.tmp';
+        @mkdir(dirname($marker), 0755, true);
+
+        file_put_contents($marker, 'x');
+        touch($marker, time() - 10); // purge only removes files older than the current second
+        $browser->post('/admin/purgecache.php', ['form_params' => ['purge' => 'Clear']]);
+        $this->assertFileExists($marker, 'no token, no purge');
+
+        $browser->post('/admin/purgecache.php', ['form_params' => ['purge' => 'Clear', '_csrf' => 'forged']]);
+        $this->assertFileExists($marker);
+
+        $page = (string) $browser->get('/admin/administration.php')->getBody();
+        preg_match('#id="frmPurge">\s*<input type="hidden" value="([0-9a-f]+)"#', $page, $m);
+        $browser->post('/admin/purgecache.php', ['form_params' => ['purge' => 'Clear', '_csrf' => $m[1]]]);
+        $this->assertFileDoesNotExist($marker);
+    }
+
+    public function test_installer_refuses_an_empty_password_and_a_bad_url(): void
+    {
+        $browser = $this->browser();
+        $browser->post('/install.php', ['form_params' => ['url' => 'http://a.example/', 'title' => 't', 'password' => '']]);
+        $this->assertFileDoesNotExist(__DIR__ . '/../custom/config.yml');
+
+        $this->install($browser, 'pw');
+        $this->assertStringNotContainsString('javascript', (string) file_get_contents(__DIR__ . '/../custom/config.yml'));
     }
 
     public function test_pages_send_security_headers(): void

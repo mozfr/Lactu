@@ -235,7 +235,7 @@ declare(strict_types=1);
         public static function Get(string $group, string $id): mixed
         {
             if (self::isCached($group, $id)) {
-                return unserialize(self::read($group, $id));
+                return unserialize(self::read($group, $id), ['allowed_classes' => false]);
             }
             
             return null;

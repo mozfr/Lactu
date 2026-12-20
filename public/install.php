@@ -11,7 +11,7 @@ function installStatus($str, $msg, $result) {
 // If the config file exists and the auth variables are set, lactu is already installed
 if (is_installed()) {
     $status = 'installed';
-} elseif (isset($_POST['url'])) {
+} elseif (isset($_POST['url']) && is_string($_POST['password'] ?? null) && $_POST['password'] !== '') {
 
     // Do not try to use the file of an invalid locale
     // (not named $locale: Simplel10n keeps its translations in the global $locale)
@@ -24,13 +24,20 @@ if (is_installed()) {
     $save = [];
     //Save config file
     $config = array_merge(PlanetConfig::$defaultConfig, [
-        'url'    => $_POST['url'],
-        'name'   => filter_var($_POST['title'], FILTER_SANITIZE_SPECIAL_CHARS),
+        'url'    => safe_url(is_string($_POST['url']) ? $_POST['url'] : '', PlanetConfig::$defaultConfig['url']),
+        'name'   => filter_var((string) ($_POST['title'] ?? ''), FILTER_SANITIZE_SPECIAL_CHARS),
         'locale' => $selectedLocale,
     ]);
 
     $CreatePlanetConfig = new PlanetConfig($config);
-    $save['config'] = file_put_contents(custom_path('config.yml'), $CreatePlanetConfig->toYaml());
+    // 'x': fail if the file exists, so that two simultaneous installs cannot overwrite each other
+    $configHandle = @fopen(custom_path('config.yml'), 'x');
+    if ($configHandle === false) {
+        $save['config'] = false;
+    } else {
+        $save['config'] = fwrite($configHandle, $CreatePlanetConfig->toYaml());
+        fclose($configHandle);
+    }
 
     OpmlManager::save(new Opml(), custom_path('people.opml'));
 

@@ -25,7 +25,10 @@
 
         <?php if($admin_access == 1) : ?>
 
-        <p class="logout"><a href="logout.php"><?=_g('Logout')?></a></p>
+        <form class="logout" action="logout.php" method="post">
+            <input type="hidden" name="_csrf" value="<?=h($csrf->generate('logout'))?>">
+            <button type="submit" class="link"><?=_g('Logout')?></button>
+        </form>
         <nav>
             <ul>
                 <li id="nav-feed"><a href="index.php"><?=_g('Feeds')?></a></li>
