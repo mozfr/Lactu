@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Lactu">
+  <title>Lactu</title>
+  <g transform="translate(256 401) scale(0.76)">
+    <!-- Outer leaves -->
+    <ellipse cx="0" cy="-170" rx="105" ry="185" fill="#2f7a35" transform="rotate(-62)"/>
+    <ellipse cx="0" cy="-170" rx="105" ry="185" fill="#2f7a35" transform="rotate(62)"/>
+    <!-- Middle leaves -->
+    <ellipse cx="0" cy="-175" rx="108" ry="195" fill="#4fa645" transform="rotate(-32)"/>
+    <ellipse cx="0" cy="-175" rx="108" ry="195" fill="#4fa645" transform="rotate(32)"/>
+    <!-- Heart -->
+    <ellipse cx="0" cy="-180" rx="105" ry="200" fill="#9bdc74"/>
+    <!-- Feed symbol -->
+    <g fill="none" stroke="#1f5a27" stroke-width="26" stroke-linecap="round">
+      <path d="M-42 -190 A80 80 0 0 1 38 -110"/>
+      <path d="M-42 -250 A140 140 0 0 1 98 -110"/>
+    </g>
+    <circle cx="-42" cy="-110" r="20" fill="#1f5a27"/>
+  </g>
+</svg>

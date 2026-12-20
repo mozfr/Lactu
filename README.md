@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/assets/img/moonmoon@128w.png" alt="Lactu">
+  <img src="public/assets/img/lactu@128w.png" alt="Lactu">
 </p>
 
 <p align="center">
