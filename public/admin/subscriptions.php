@@ -45,6 +45,7 @@ if (isset($_POST['opml']) || isset($_POST['add'])) {
             //autodiscover feed
             $feed = new SimplePie();
             $feed->enable_cache(false);
+            $feed->set_timeout(PlanetFeed::TIMEOUT);
             $feed->set_feed_url($_POST['url']);
             if ($conf['checkcerts'] === false) {
                 $feed->set_curl_options([

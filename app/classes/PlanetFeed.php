@@ -6,6 +6,14 @@
 
 class PlanetFeed extends SimplePie
 {
+    /**
+     * Maximum number of seconds to wait for a remote feed (connection and
+     * transfer). Never use a value <= 0: libcurl then waits forever, and
+     * SimplePie includes the timeout in its cache key, so a different value
+     * would also bypass the cache filled by the cron job.
+     */
+    public const TIMEOUT = 5;
+
     public $name;
     public $feed;
     public $website;
@@ -22,7 +30,7 @@ class PlanetFeed extends SimplePie
         $this->set_cache_location(__DIR__.'/../../cache');
         $this->set_autodiscovery_level(SIMPLEPIE_LOCATOR_NONE);
         $this->set_feed_url($this->getFeed());
-        $this->set_timeout(5);
+        $this->set_timeout(self::TIMEOUT);
         $this->set_stupidly_fast(true);
     }
 

@@ -142,7 +142,6 @@ class Planet
         foreach ($this->people as $feed) {
             //Is down it's filled by cron.php, $Planet->download(1.0) proccess
             if (!$feed->isDown) {
-                $feed->set_timeout(-1);
                 $feed->init();
                 $this->items = array_merge($this->items, $feed->get_items());
             }
@@ -166,8 +165,11 @@ class Planet
             $feed->set_cache_duration($this->config->getCacheTimeout());
 
             //Load only a few feeds, force other to fetch from the cache
+            // Note: SimplePie has no cache-only mode, such a feed is still fetched
+            // when its cache has expired, but never for longer than PlanetFeed::TIMEOUT.
+            // Don't use set_timeout() or set_cache_duration() to fake it: a timeout <= 0
+            // means "wait forever" and a long duration gets stored in the cached data.
             if (0 > $max_load_feeds--) {
-                $feed->set_timeout(-1);
                 $this->errors[] = new PlanetError(1, 'Forced from cache : '.$feed->getFeed());
             }
 
