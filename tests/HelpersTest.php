@@ -4,7 +4,7 @@ use PHPUnit\Framework\TestCase;
 
 class HelpersTest extends TestCase
 {
-    function test_constant_time_compare():void
+    public function test_constant_time_compare():void
     {
         $this->assertTrue(_hash_equals('abc', 'abc'));
         $this->assertFalse(_hash_equals('abc', 'ab'));

@@ -4,14 +4,13 @@ use PHPUnit\Framework\TestCase;
 
 class FoolCategory {
 
-    protected $name;
-
-    function __construct($name)
+    public function __construct(
+        protected $name,
+    )
     {
-        $this->name = $name;
     }
 
-    function get_label()
+    public function get_label()
     {
         return $this->name;
     }
@@ -21,13 +20,13 @@ class FoolItem
 {
     protected $categories;
 
-    function __construct($categories)
+    public function __construct($categories)
     {
         foreach ($categories as $c)
             $this->categories[] = new FoolCategory($c);
     }
 
-    function get_categories() {
+    public function get_categories() {
         return $this->categories;
     }
 }
@@ -42,12 +41,12 @@ class PlanetTest extends TestCase
     {
         $this->planet = new Planet();
 
-        $this->items = array(
-            new FoolItem(array('catA', 'catB', 'catC')),
-            new FoolItem(array('catB')),
-            new FoolItem(array('catA')),
-            new FoolItem(array('catC'))
-        );
+        $this->items = [
+            new FoolItem(['catA', 'catB', 'catC']),
+            new FoolItem(['catB']),
+            new FoolItem(['catA']),
+            new FoolItem(['catC'])
+        ];
     }
 
     protected function _after(): void

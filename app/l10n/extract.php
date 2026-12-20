@@ -21,7 +21,7 @@ if ($conf['debug'] !== true) {
     die('Please enable the debug mode to use extract.php.');
 }
 
-$GLOBALS['english'] = array();
+$GLOBALS['english'] = [];
 
 /*
  * This is a file parser to extract localizable strings (in .php files)
@@ -31,7 +31,7 @@ $GLOBALS['english'] = array();
 
 function extract_l10n_strings($file) {
     $lines    = file($file);
-    $patterns = array('/_g\([\'"](.*?)[\'"]\)/', '/getString\([\'"](.*?)[\'"]\)/',);
+    $patterns = ['/_g\([\'"](.*?)[\'"]\)/', '/getString\([\'"](.*?)[\'"]\)/',];
 
     foreach ($lines as $line) {
 
@@ -64,7 +64,7 @@ function extract_l10n_strings($file) {
                     }
 
                     if(!array_key_exists($l10n_str, $GLOBALS['english'])) {
-                        $GLOBALS['english'][$l10n_str] = array($l10n_str, $l10n_note);
+                        $GLOBALS['english'][$l10n_str] = [$l10n_str, $l10n_note];
                     }
                 }
             }
@@ -100,10 +100,10 @@ function show_l10n_strings() {
 
 function find_all_files($dir) {
 
-    $result = array();
+    $result = [];
     $root = scandir($dir);
 
-    $ignore = array('.', '..', '.git', '.svn', '.hg', 'cache', '.gitignore', 'lib');
+    $ignore = ['.', '..', '.git', '.svn', '.hg', 'cache', '.gitignore', 'lib'];
 
     foreach($root as $value) {
 
@@ -137,11 +137,11 @@ function update_lang_files($source, $dest) {
 
 
     $files = scandir($dest);
-    $ignore = array('.', '..');
+    $ignore = ['.', '..'];
 
 
     // list locales
-    $locales = array();
+    $locales = [];
     foreach($files as $file) {
 
         if(in_array($file, $ignore)) {

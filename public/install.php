@@ -21,7 +21,7 @@ if (is_installed()) {
         $selectedLocale = 'en';
     }
 
-    $save = array();
+    $save = [];
     //Save config file
     $config = array_merge(PlanetConfig::$defaultConfig, [
         'url'    => $_POST['url'],
@@ -52,12 +52,12 @@ if (is_installed()) {
     }
 
     // Writable file requirements
-    $tests = array(
+    $tests = [
         '/custom',
         '/custom/people.opml',
         '/app/inc/pwd.inc.php',
         '/cache',
-    );
+    ];
 
     // We now test that all required files and directories are writable.
     foreach ($tests as $v) {

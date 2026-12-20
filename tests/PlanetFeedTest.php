@@ -15,7 +15,7 @@ use Symfony\Component\Process\Process;
  */
 class PlanetFeedTest extends TestCase
 {
-    private const OK_PORT = 8085;
+    private const int OK_PORT = 8085;
 
     private static ?Process $server = null;
     private static string $dir;
@@ -68,7 +68,7 @@ class PlanetFeedTest extends TestCase
         if (is_resource(self::$blackhole)) {
             fclose(self::$blackhole);
         }
-        array_map('unlink', glob(self::$dir . '/*') ?: []);
+        array_map(unlink(...), glob(self::$dir . '/*') ?: []);
         @rmdir(self::$dir);
 
         // Don't leave our cache files behind

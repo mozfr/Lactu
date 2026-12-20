@@ -8,7 +8,7 @@ if (!isset($Planet)) {
 }
 
 //Load from cache
-$items = Array();
+$items = [];
 if (0 < $Planet->loadOpml(__DIR__.'/../custom/people.opml')) {
     $Planet->loadFeeds();
     $items = $Planet->getItems();

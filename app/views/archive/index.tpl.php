@@ -1,9 +1,9 @@
 <?php
 $count = 0;
-$today = Array();
-$week = Array();
-$month = Array();
-$older = Array();
+$today = [];
+$week = [];
+$month = [];
+$older = [];
 $now = time();
 
 foreach ($items as $item) {

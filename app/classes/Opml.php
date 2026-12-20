@@ -5,7 +5,7 @@ declare(strict_types=1);
 class Opml
 {
     /** OPML attribute (upper case, the XML parser folds case) => key of an entry */
-    private const MAP = [
+    private const array MAP = [
         'URL'         => 'website',
         'HTMLURL'     => 'website',
         'TEXT'        => 'name',

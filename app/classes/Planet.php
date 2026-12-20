@@ -257,7 +257,7 @@ class Planet
             return $items;
         }
 
-        $wanted  = array_map('trim', explode(',', strtolower($categories)));
+        $wanted  = array_map(trim(...), explode(',', strtolower($categories)));
         $matches = function ($item) use ($wanted): bool {
             $itemCategories = $item->get_categories();
             if (!is_array($itemCategories)) {
