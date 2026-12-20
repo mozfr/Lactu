@@ -1,0 +1,133 @@
+#! /usr/bin/env bash
+
+NOCOLOR='\033[0m'
+GREEN='\033[0;32m'
+ORANGE='\033[38;5;208m'  # 256-colour palette orange, ANSI 33 is yellow
+BOLD=$(tput bold)
+NORMAL=$(tput sgr0)
+
+# Tests use port 8084 (see tests/GuzzleHarness.php), keep this one different
+SERVER="localhost:8082"
+
+SUPPORTED_COMMANDS=(
+    'help'
+    'tests'
+    'browser-sync'
+    'completion'
+)
+
+# Run from the repository root, wherever the script is called from
+cd "$(dirname "$0")" || exit 1
+
+# Stop browser-sync when the script exits (Ctrl-C on the PHP server included)
+BROWSER_SYNC_PID=''
+function cleanup() {
+    if [ -n "${BROWSER_SYNC_PID}" ];
+    then
+        kill "${BROWSER_SYNC_PID}" 2> /dev/null
+    fi
+}
+trap cleanup EXIT
+
+if [ $# -gt 0 ]
+then
+    supported_command=false
+    for command in "${SUPPORTED_COMMANDS[@]}";
+    do
+        if [ "${command}" == "$1" ];
+        then
+            supported_command=true
+            break
+        fi
+    done
+    if [ "${supported_command}" = false ];
+    then
+        echo -e "Unknown parameter ${ORANGE}${BOLD}${1}${NORMAL}${NOCOLOR}. Type ${GREEN}${BOLD}./run help${NORMAL} to know what the valid parameters are."
+        exit 1
+    fi
+fi
+
+# Print a tab-completion spec for this script:
+#   ./run completion        bash (also works with macOS's bash 3.2)
+#   ./run completion zsh    zsh (macOS default shell)
+# The subcommands are read from the SUPPORTED_COMMANDS array of the script
+# being completed (never executed), so an installed spec never gets stale
+# and other scripts named "run" fall back to normal file completion.
+# Setup: add `source <(./run completion)` to ~/.bashrc (or
+# `source <(./run completion zsh)` to ~/.zshrc).
+if [ $# -gt 0 ] && [ "$1" = 'completion' ]
+then
+    if [ "$2" = 'zsh' ]
+    then
+        cat <<'COMPLETION'
+_run_subcommands() {
+    local script=$words[1]
+    [[ -f $script ]] || script=${commands[$script]}
+    local -a cmds
+    [[ -f $script ]] && cmds=(${(f)"$(sed -n "/^SUPPORTED_COMMANDS=(/,/^)/s/^ *'\([^']*\)'.*/\1/p" "$script")"})
+    if (( ! $#cmds )); then
+        _files; return
+    fi
+    (( CURRENT == 2 )) && compadd -a cmds
+}
+compdef _run_subcommands ./run run
+COMPLETION
+    else
+        cat <<'COMPLETION'
+_run_subcommands() {
+    local script="${COMP_WORDS[0]}" cmds
+    [[ -f $script ]] || script=$(type -P -- "$script")
+    [[ -f $script ]] && cmds=$(sed -n "/^SUPPORTED_COMMANDS=(/,/^)/s/^ *'\([^']*\)'.*/\1/p" "$script")
+    if [[ -z $cmds ]]; then
+        compopt -o default 2> /dev/null; COMPREPLY=(); return
+    fi
+    (( COMP_CWORD == 1 )) && COMPREPLY=($(compgen -W "$cmds" -- "${COMP_WORDS[1]}"))
+}
+complete -F _run_subcommands ./run run
+COMPLETION
+    fi
+    exit 0
+fi
+
+if [ $# -gt 0 ] && [ "$1" = 'help' ]
+then
+    echo -e "${ORANGE}${BOLD}Usage:${NORMAL}${NOCOLOR}"
+    echo -e " ${BOLD}run${NORMAL}               Starts the PHP web server and listen to ${SERVER}"
+    echo -e " ${BOLD}run tests${NORMAL}         Runs application test suite"
+    echo -e " ${BOLD}run browser-sync${NORMAL}  Run with browser-sync"
+    echo -e " ${BOLD}run completion${NORMAL}    Print tab-completion for bash, or zsh with run completion zsh"
+    echo ""
+    echo "Additional parameters will be ignored."
+    exit 0
+fi
+
+if [ $# -gt 0 ] && [ "$1" = 'tests' ]
+then
+    if [ ! -x vendor/bin/phpunit ]
+    then
+        echo -e "${ORANGE}phpunit not found, run ${BOLD}composer install${NORMAL}${NOCOLOR} first."
+        exit 1
+    fi
+    # The test suite starts its own PHP server (symfony/process)
+    vendor/bin/phpunit
+    exit $?
+fi
+
+echo -e "${GREEN}${BOLD}Launching PHP development server on http://${SERVER}${NORMAL}${NOCOLOR}"
+
+if command -v browser-sync &> /dev/null; then
+    if [ $# -gt 0 ] && [ "$1" = 'browser-sync' ]
+    then
+        echo -e "${GREEN}browser-sync is installed on the system, launching it in the background${NOCOLOR}"
+        browser-sync start --proxy "${SERVER}" --files "**/*" &
+        BROWSER_SYNC_PID=$!
+    else
+        echo -e "${ORANGE}browser-sync is installed on the system but won't be launched${NOCOLOR}"
+    fi
+fi
+
+# The "[date] PHP x.y.z Development Server (http://...) started" banner is
+# hardcoded in PHP, rewrite it without the timestamp and URL (printed above).
+# cli_server.color keeps the colored log output even though stderr is piped.
+php -d cli_server.color=1 -S "${SERVER}" -t . 2>&1 \
+    | sed -u -E "s|^\[[^]]*\] (PHP [^ ]+ Development Server) \(http://${SERVER}\) started$|\1 started (CTRL+C to stop)|"
