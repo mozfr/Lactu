@@ -8,7 +8,7 @@ usort($all_people, ['PlanetFeed', 'compare']);
         <ul>
             <?php foreach ($all_people as $person) : ?>
             <li>
-                <a href="<?php echo htmlspecialchars($person->getFeed(), ENT_QUOTES, 'UTF-8'); ?>" title="<?=_g('Feed')?>"><img src="postload.php?url=<?php echo urlencode(htmlspecialchars($person->getFeed(), ENT_QUOTES, 'UTF-8')); ?>" alt="" height="12" width="12" /></a>
+                <a href="<?php echo htmlspecialchars($person->getFeed(), ENT_QUOTES, 'UTF-8'); ?>" title="<?=_g('Feed')?>"><img src="postload.php?url=<?php echo urlencode($person->getFeed()); ?>" alt="" height="12" width="12" /></a>
                 <a href="<?php echo h(safe_url($person->getWebsite())); ?>" title="<?=_g('Website')?>"><?php echo htmlspecialchars($person->getName(), ENT_QUOTES, 'UTF-8'); ?></a>
             </li>
             <?php endforeach; ?>

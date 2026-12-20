@@ -101,6 +101,10 @@ class Planet
         $opml = OpmlManager::load($file);
         $opml_people = $opml->getPeople();
         foreach ($opml_people as $opml_person){
+            if (!is_feed_url($opml_person['feed'] ?? '')) {
+                $this->errors[] = new PlanetError(3, 'Ignored, not an http(s) feed: ' . ($opml_person['feed'] ?? ''));
+                continue;
+            }
             $person = new PlanetFeed(
                 $opml_person['name'] ?? '',
                 $opml_person['feed'] ?? '',

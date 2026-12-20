@@ -36,7 +36,7 @@ if (isset($_POST['opml']) || isset($_POST['add'])) {
 
     // Add feed
     if (isset($_POST['add'])){
-        if ('http://' != $_POST['url']) {
+        if (is_feed_url($_POST['url'] ?? null) && 'http://' != $_POST['url']) {
             //autodiscover feed
             $feed = new SimplePie();
             $feed->enable_cache(false);
@@ -52,10 +52,12 @@ if (isset($_POST['opml']) || isset($_POST['add'])) {
             $feed->handle_content_type();
             $person['name'] = html_entity_decode($feed->get_title());
             $person['website'] = safe_url($feed->get_permalink(), '');
-            $person['feed'] = $feed->feed_url;
+            $person['feed'] = is_feed_url($feed->feed_url) ? $feed->feed_url : '';
             $person['isDown'] = '0';
 
-            $oldOpml->entries[] = $person;
+            if ($person['feed'] !== '') {
+                $oldOpml->entries[] = $person;
+            }
         }
         $newOpml->entries = $oldOpml->entries;
     }

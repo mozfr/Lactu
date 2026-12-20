@@ -118,6 +118,18 @@ function safe_url(?string $url, string $fallback = '#'): string
 }
 
 /**
+ * Only http(s) feeds can be fetched: anything else (a local path, file://,
+ * ftp://, gopher://...) could be used to read files or reach internal services.
+ *
+ * @param  mixed $url
+ * @return bool
+ */
+function is_feed_url(mixed $url): bool
+{
+    return is_string($url) && safe_url($url, '') !== '' && safe_url($url, '') === $url;
+}
+
+/**
  * Send the HTTP headers which protect our pages.
  *
  * The Content-Security-Policy only lets the scripts which have the nonce of
@@ -183,6 +195,7 @@ function removeCustomFiles(): void
         custom_path('people.opml'),
         custom_path('people.opml.bak'),
         custom_path('cache'),
+        __DIR__ . '/../cache/login-attempts.json',
         password_file(),
     ];
 

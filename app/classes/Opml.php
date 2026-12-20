@@ -86,6 +86,7 @@ class Opml
             $clean[$key] = is_scalar($value) ? (string) $value : '';
         }
         $clean['website'] = safe_url($clean['website'], '');
+        $clean['feed'] = is_feed_url($clean['feed']) ? $clean['feed'] : '';
 
         return $clean;
     }

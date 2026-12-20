@@ -214,6 +214,34 @@ class InstallTest extends GuzzleHarness {
         $this->assertSame($default, $page($res->getBody()));
     }
 
+    public function test_login_is_locked_after_too_many_failures(): void
+    {
+        $browser = $this->browser();
+        $this->install($browser, 'right');
+
+        for ($i = 0; $i < LoginThrottle::MAX_FAILURES; $i++) {
+            $res = $browser->post('/admin/login.php', ['form_params' => ['password' => 'wrong']]);
+            $this->assertSame(200, $res->getStatusCode());
+        }
+
+        // Locked out, even with the right password
+        $res = $browser->post('/admin/login.php', ['form_params' => ['password' => 'right']]);
+        $this->assertSame(429, $res->getStatusCode());
+        $this->assertGreaterThan(0, (int) $res->getHeaderLine('Retry-After'));
+        $this->assertSame(302, $browser->get('/admin/')->getStatusCode());
+    }
+
+    public function test_cron_and_postload_are_not_open_to_anybody(): void
+    {
+        $browser = $this->browser();
+        $this->install($browser);
+
+        $this->assertSame(403, $browser->get('/cron.php')->getStatusCode());
+        $this->assertSame(400, $browser->get('/postload.php?url=file:///etc/passwd')->getStatusCode());
+        $this->assertSame(400, $browser->get('/postload.php?url[]=http://a.example/')->getStatusCode());
+        $this->assertStringContainsString('not allowed', (string) $browser->get('/postload.php?url=http://unknown.example/')->getBody());
+    }
+
     public function test_pages_send_security_headers(): void
     {
         $response = $this->client->request('GET', '/install.php');
