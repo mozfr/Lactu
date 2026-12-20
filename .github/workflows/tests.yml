@@ -44,6 +44,9 @@ jobs:
     - name: Run linter
       run: composer run-script test:lint
 
+    - name: Check that Rector has nothing to change
+      run: composer rector
+
     - name: Run unit and functional tests (PHPUnit)
       run: composer run-script test:unit
 
