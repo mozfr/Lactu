@@ -91,6 +91,67 @@ function is_admin(): bool
 }
 
 /**
+ * Escape a value to print it in a HTML page, in a text or in an attribute.
+ *
+ * @param  string|null $text
+ * @return string
+ */
+function h(?string $text): string
+{
+    return htmlspecialchars((string) $text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+/**
+ * Only let an absolute web address (http or https) through: the address of a
+ * link coming from a feed can be "javascript:..." or "data:...".
+ *
+ * @param  string|null $url
+ * @param  string      $fallback Returned for any other address
+ * @return string
+ */
+function safe_url(?string $url, string $fallback = '#'): string
+{
+    // Browsers ignore spaces and control characters inside a scheme ("java\tscript:")
+    $url = (string) preg_replace('/[\x00-\x20\x7f]+/', '', (string) $url);
+
+    return preg_match('#^https?://[^/?\#]#i', $url) === 1 ? $url : $fallback;
+}
+
+/**
+ * Send the HTTP headers which protect our pages.
+ *
+ * The Content-Security-Policy only lets the scripts which have the nonce of
+ * the request run, so a script or an event handler in the content of a feed
+ * (or a "javascript:" link) does nothing, even if it went through the sanitizer.
+ *
+ * @param string $nonce Random value, to put in the "nonce" attribute of our inline scripts
+ */
+function send_security_headers(string $nonce): void
+{
+    if (headers_sent() || PHP_SAPI === 'cli') {
+        return;
+    }
+
+    header_remove('X-Powered-By');
+    header('Content-Security-Policy: ' . implode('; ', [
+        "default-src 'none'",
+        "script-src 'nonce-$nonce'",
+        "style-src 'self' 'unsafe-inline'",
+        // Feeds are full of images from everywhere
+        'img-src * data:',
+        "font-src 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
+        "base-uri 'none'",
+    ]));
+    header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: DENY');
+    header('Referrer-Policy: no-referrer');
+    header('Cross-Origin-Opener-Policy: same-origin');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+}
+
+/**
  * Is Lactu installed?
  *
  * @return bool

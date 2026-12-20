@@ -11,9 +11,6 @@
 ?>
     </title>
     <link rel="stylesheet" media="screen" type="text/css" href="default.css">
-<!--[if lte IE 9]>
-<script src="http://html5shiv.googlecode.com/svn/trunk/html5.js"></script>
-<![endif]-->
 
     <?=@$header_extra ?: ''; ?>
 

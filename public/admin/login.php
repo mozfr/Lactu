@@ -22,7 +22,7 @@ $page_content = <<<FRAGMENT
 FRAGMENT;
 
 $footer_extra = <<<FRAGMENT
-    <script type="text/javascript">
+    <script type="text/javascript" nonce="{$cspNonce}">
     <!--
     window.onload = function() {
         document.getElementById('password').focus();

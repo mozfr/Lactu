@@ -7,6 +7,10 @@ require_once __DIR__.'/../vendor/autoload.php';
 $savedConfig  = __DIR__.'/../custom/config.yml';
 $lactu_version = file_get_contents(__DIR__.'/../VERSION');
 
+// Random value of the request: only the inline scripts which have it are allowed to run
+$cspNonce = base64_encode(random_bytes(16));
+send_security_headers($cspNonce);
+
 session_set_cookie_params([
     'httponly' => true,
     'samesite' => 'Lax',

@@ -67,7 +67,7 @@
         <form method="post" action="">
             <fieldset>
                 <input type="hidden" id="url" name="url" value="" readonly="readonly"/>
-                <script>
+                <script nonce="<?=$cspNonce?>">
                     <!--
                     document.forms[0].elements[1].value = document.URL.replace('install.php','');
                     -->

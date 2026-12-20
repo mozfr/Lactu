@@ -28,7 +28,6 @@ class PlanetFeed extends SimplePie
         $this->set_autodiscovery_level(SIMPLEPIE_LOCATOR_NONE);
         $this->set_feed_url($this->getFeed());
         $this->set_timeout(self::TIMEOUT);
-        $this->set_stupidly_fast(true);
     }
 
     /**

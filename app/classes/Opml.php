@@ -71,6 +71,25 @@ class Opml
         }
     }
 
+    /**
+     * Keep only what an entry of the OPML can contain, as strings. The website
+     * is shown as a link, it can only be a web address.
+     *
+     * @param  array<mixed> $person Entry coming from a form
+     * @return array<string, string>
+     */
+    public static function cleanEntry(array $person): array
+    {
+        $clean = [];
+        foreach (array_values(self::MAP) as $key) {
+            $value = $person[$key] ?? '';
+            $clean[$key] = is_scalar($value) ? (string) $value : '';
+        }
+        $clean['website'] = safe_url($clean['website'], '');
+
+        return $clean;
+    }
+
     public function getTitle(): string
     {
         return $this->title;

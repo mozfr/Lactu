@@ -61,3 +61,13 @@ so don't run the tests against an instance whose data you want to keep.
   (PHP 5 style); modernize files you touch, but keep changes focused.
 - Existing installs don't need to be preserved: the project has no userbase yet,
   so breaking changes to the layout or config format are fine.
+
+## Security conventions
+
+- Escape every dynamic value in HTML with `h()`; build every `href` from feed or OPML data with
+  `safe_url()` (http/https only). Feed item HTML goes through `HtmlSanitizer::clean()`
+  (HTMLPurifier allowlist); never turn SimplePie sanitization back off.
+- `send_security_headers()` (called from `app/app.php`) sets a CSP with a per-request nonce:
+  inline `<script>` tags need `nonce="<?= $cspNonce ?>"`, and there are no inline event handlers.
+  The headers are skipped under the `cli` SAPI, so test them against the built-in server.
+- Admin form input is untrusted: pass OPML entries through `Opml::cleanEntry()`.

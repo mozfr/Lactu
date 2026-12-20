@@ -8,7 +8,7 @@ $opml         = OpmlManager::load(__DIR__.'/../../custom/people.opml');
 $opml_people  = $opml->getPeople();
 $page_id      = 'admin-admin';
 $header_extra = <<<"HTML"
-    <script>
+    <script nonce="{$cspNonce}">
     window.onload = function(){
         var formManage = document.getElementById('frmPurge');
         formManage.onsubmit = function(){

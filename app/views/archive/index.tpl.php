@@ -52,8 +52,8 @@ header('Content-type: text/html; charset=UTF-8');
                 <?php foreach ($today as $item): ?>
                     <?php $feed = $item->get_feed(); ?>
                     <li>
-                    <a href="<?php echo $feed->getWebsite() ?>" class="source"><?php echo $feed->getName() ?></a> :
-                    <a href="<?php echo $item->get_permalink(); ?>" title="<?=_g('Go to original place')?>"><?php echo $item->get_title(); ?></a>
+                    <a href="<?php echo h(safe_url($feed->getWebsite())) ?>" class="source"><?php echo h($feed->getName()) ?></a> :
+                    <a href="<?php echo h(safe_url($item->get_permalink())); ?>" title="<?=_g('Go to original place')?>"><?php echo $item->get_title(); ?></a>
                     </li>
                 <?php endforeach; ?>
                 </ul>
@@ -67,8 +67,8 @@ header('Content-type: text/html; charset=UTF-8');
                 <?php foreach ($week as $item): ?>
                     <?php $feed = $item->get_feed(); ?>
                     <li>
-                    <a href="<?php echo $feed->getWebsite() ?>" class="source"><?php echo $feed->getName() ?></a> :
-                    <a href="<?php echo $item->get_permalink(); ?>" title="<?=_g('Go to original place')?>"><?php echo $item->get_title(); ?></a>
+                    <a href="<?php echo h(safe_url($feed->getWebsite())) ?>" class="source"><?php echo h($feed->getName()) ?></a> :
+                    <a href="<?php echo h(safe_url($item->get_permalink())); ?>" title="<?=_g('Go to original place')?>"><?php echo $item->get_title(); ?></a>
                     </li>
                 <?php endforeach; ?>
                 </ul>
@@ -82,8 +82,8 @@ header('Content-type: text/html; charset=UTF-8');
                 <?php foreach ($month as $item): ?>
                     <?php $feed = $item->get_feed(); ?>
                     <li>
-                    <a href="<?php echo $feed->getWebsite() ?>" class="source"><?php echo $feed->getName() ?></a> :
-                    <a href="<?php echo $item->get_permalink(); ?>" title="<?=_g('Go to original place')?>"><?php echo $item->get_title(); ?></a>
+                    <a href="<?php echo h(safe_url($feed->getWebsite())) ?>" class="source"><?php echo h($feed->getName()) ?></a> :
+                    <a href="<?php echo h(safe_url($item->get_permalink())); ?>" title="<?=_g('Go to original place')?>"><?php echo $item->get_title(); ?></a>
                     </li>
                 <?php endforeach; ?>
                 </ul>
@@ -97,8 +97,8 @@ header('Content-type: text/html; charset=UTF-8');
                 <?php foreach ($older as $item): ?>
                     <?php $feed = $item->get_feed(); ?>
                     <li>
-                    <a href="<?php echo $feed->getWebsite() ?>" class="source"><?php echo $feed->getName() ?></a> :
-                    <a href="<?php echo $item->get_permalink(); ?>" title="Go to original place"><?php echo $item->get_title(); ?></a>
+                    <a href="<?php echo h(safe_url($feed->getWebsite())) ?>" class="source"><?php echo h($feed->getName()) ?></a> :
+                    <a href="<?php echo h(safe_url($item->get_permalink())); ?>" title="Go to original place"><?php echo $item->get_title(); ?></a>
                     </li>
                 <?php endforeach; ?>
                 </ul>

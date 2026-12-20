@@ -19,14 +19,17 @@ if (isset($_POST['opml']) || isset($_POST['add'])) {
 
     // Delete/Save feeds
     if (isset($_POST['delete']) || isset($_POST['save'])){
-        foreach ($_POST['opml'] as $person){
+        foreach ((array) ($_POST['opml'] ?? []) as $person){
+            if (!is_array($person)) {
+                continue;
+            }
             if (isset($_POST['delete'])) {
                 //delete mode, check if to be deleted
                 if (!isset($person['delete'])){
-                    $newOpml->entries[] = $person;
+                    $newOpml->entries[] = Opml::cleanEntry($person);
                 }
             } else {
-                $newOpml->entries[] = $person;
+                $newOpml->entries[] = Opml::cleanEntry($person);
             }
         }
     }
@@ -48,7 +51,7 @@ if (isset($_POST['opml']) || isset($_POST['add'])) {
             $feed->init();
             $feed->handle_content_type();
             $person['name'] = html_entity_decode($feed->get_title());
-            $person['website'] = $feed->get_permalink();
+            $person['website'] = safe_url($feed->get_permalink(), '');
             $person['feed'] = $feed->feed_url;
             $person['isDown'] = '0';
 

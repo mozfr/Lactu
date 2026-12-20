@@ -196,18 +196,39 @@ class InstallTest extends GuzzleHarness {
         $browser = $this->browser();
         $this->install($browser);
 
-        $default = (string) $browser->get('/')->getBody();
+        // The nonce of the Content-Security-Policy is different for each request
+        $page = fn ($body) => preg_replace('/nonce="[^"]*"/', 'nonce=""', (string) $body);
+
+        $default = $page($browser->get('/')->getBody());
         $this->assertStringContainsString('<html', $default);
 
         foreach (['../../admin/login', '..', 'nope', '../views/default'] as $type) {
             $res = $browser->get('/', ['query' => ['type' => $type]]);
             $this->assertSame(200, $res->getStatusCode(), $type);
-            $this->assertSame($default, (string) $res->getBody(), $type);
+            $this->assertSame($default, $page($res->getBody()), $type);
         }
 
         // Not even a string
         $res = $browser->get('/?type[]=default');
         $this->assertSame(200, $res->getStatusCode());
-        $this->assertSame($default, (string) $res->getBody());
+        $this->assertSame($default, $page($res->getBody()));
+    }
+
+    public function test_pages_send_security_headers(): void
+    {
+        $response = $this->client->request('GET', '/install.php');
+
+        $csp = $response->getHeaderLine('Content-Security-Policy');
+        $this->assertMatchesRegularExpression("/script-src 'nonce-[A-Za-z0-9+\\/=]+'/", $csp);
+        $this->assertStringContainsString("default-src 'none'", $csp);
+        $this->assertStringContainsString("frame-ancestors 'none'", $csp);
+        $this->assertSame('nosniff', $response->getHeaderLine('X-Content-Type-Options'));
+        $this->assertSame('DENY', $response->getHeaderLine('X-Frame-Options'));
+        $this->assertSame('no-referrer', $response->getHeaderLine('Referrer-Policy'));
+        $this->assertFalse($response->hasHeader('X-Powered-By'));
+
+        // The inline script carries the nonce announced in the header.
+        preg_match("/'nonce-([^']+)'/", $csp, $m);
+        $this->assertStringContainsString('nonce="' . $m[1] . '"', (string) $response->getBody());
     }
 }

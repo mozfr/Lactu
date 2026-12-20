@@ -17,7 +17,7 @@ header('Content-type: text/html; charset=UTF-8');
 </head>
 
 <body>
-    <script type="text/javascript">
+    <script type="text/javascript" nonce="<?=$cspNonce?>">
     document.body.className += 'js';
     </script>
     <div id="page">
@@ -39,7 +39,7 @@ header('Content-type: text/html; charset=UTF-8');
                     ?>
                     <div class="article <?php echo $host; ?>">
                         <h2 class="article-title">
-                            <a href="<?php echo $item->get_permalink(); ?>" title="Go to original place"><?php echo $item->get_title(); ?></a>
+                            <a href="<?php echo h(safe_url($item->get_permalink())); ?>" title="Go to original place"><?php echo $item->get_title(); ?></a>
                         </h2>
                         <p class="article-info">
                             <?php echo strip_tags(($item->get_author()? $item->get_author()->get_name() : 'Anonymous')); ?>,
@@ -53,11 +53,11 @@ header('Content-type: text/html; charset=UTF-8');
 
                             <?=_g('Source:')?> <?php
                             $feed = $item->get_feed();
-                            echo '<a href="'.$feed->getWebsite().'" class="source">'.$feed->getName().'</a>';
+                            echo '<a href="'.h(safe_url($feed->getWebsite())).'" class="source">'.h($feed->getName()).'</a>';
                             ?>
                         </p>
                         <div class="article-content">
-                            <?php echo $item->get_content(); ?>
+                            <?php echo HtmlSanitizer::clean((string) $item->get_content()); ?>
                         </div>
                     </div>
                     <?php if (++$count == $limit) { break; } ?>

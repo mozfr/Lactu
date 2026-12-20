@@ -2,7 +2,6 @@
 
 require_once __DIR__.'/../../app/app.php';
 require_once __DIR__.'/../../app/inc/auth.inc.php';
-error_log(__FILE__ . ' ' . __LINE__);
 //Load configuration
 $config_file = __DIR__.'/../../custom/config.yml';
 
@@ -26,7 +25,7 @@ $everyone     = $Planet->getPeople();
 $count_feeds  = count($everyone);
 $page_id      = 'admin-feed';
 $footer_extra = <<<FRAGMENT
-    <script>
+    <script nonce="{$cspNonce}">
     var allCheckboxes = function(status){
         var form = document.getElementById('feedmanage');
         var selectboxes = form.getElementsByTagName('input');
@@ -57,11 +56,13 @@ $footer_extra = <<<FRAGMENT
         var btSelectall = document.getElementById('selectall');
         btSelectall.onclick = function(){
             allCheckboxes('checked');
+            return false;
         }
 
         var btSelectnone = document.getElementById('selectnone');
         btSelectnone.onclick = function(){
             allCheckboxes('');
+            return false;
         }
     }
     </script>
@@ -92,7 +93,7 @@ ob_start();
                 <input type="submit" class="submit save" name="save" id="save" value="<?=_g('Save changes')?>" />
                 <input type="submit" class="submit delete" name="delete" id="delete" value="<?=_g('Delete selected Feeds')?>" />
                 </p>
-                <p class="select"><?=_g('Select :')?> <a href="javascript:void(0);" id="selectall"><?=_g('All')?></a>, <a href="javascript:void(0);" id="selectnone"><?=_g('None')?></a></p>
+                <p class="select"><?=_g('Select :')?> <a href="#" id="selectall"><?=_g('All')?></a>, <a href="#" id="selectnone"><?=_g('None')?></a></p>
                 <table>
                     <thead>
                         <tr>
@@ -112,7 +113,7 @@ ob_start();
                         ?>
                         <tr class="<?=($i%2)?'odd':'even'; ?>">
                             <td><input type="checkbox" class="checkbox" name="opml[<?=$i; ?>][delete]" /></td>
-                            <td><input type="text" size="10" class="text" name="opml[<?=$i; ?>][name]" value="<?=$opml_person->getName(); ?>" /></td>
+                            <td><input type="text" size="10" class="text" name="opml[<?=$i; ?>][name]" value="<?=h($opml_person->getName()); ?>" /></td>
                             <td>
                                 <?php
                                 $items = $opml_person->get_items();
@@ -124,8 +125,8 @@ ob_start();
                                 $check_is_down = $opml_person->getIsDown() === '1' ? 'checked="checked"' : '';
                                 ?>
                             </td>
-                            <td><input type="text" size="30" class="text" name="opml[<?=$i; ?>][website]" value="<?=$opml_person->getWebsite(); ?>" /></td>
-                            <td><input type="text" size="30" class="text" name="opml[<?=$i; ?>][feed]" value="<?=$opml_person->getFeed(); ?>" /></td>
+                            <td><input type="text" size="30" class="text" name="opml[<?=$i; ?>][website]" value="<?=h($opml_person->getWebsite()); ?>" /></td>
+                            <td><input type="text" size="30" class="text" name="opml[<?=$i; ?>][feed]" value="<?=h($opml_person->getFeed()); ?>" /></td>
                             <td><input type="checkbox" readonly="readonly" name="opml[<?=$i; ?>][isDown]" <?=$check_is_down?> value="1" /></td>
                         </tr>
                         <?php } ?>
