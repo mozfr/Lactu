@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="https://github.com/Lactu/Lactu/raw/master/public/assets/img/Lactu%40128w.png">
+  <img src="public/assets/img/moonmoon@128w.png" alt="Lactu">
+</p>
+
+<p align="center">
+  <a href="https://github.com/pascalchevrel/lactu/actions/workflows/tests.yml"><img src="https://github.com/pascalchevrel/lactu/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
 </p>
 
 
