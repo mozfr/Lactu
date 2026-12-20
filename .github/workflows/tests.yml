@@ -46,3 +46,6 @@ jobs:
 
     - name: Run unit and functional tests (PHPUnit)
       run: composer run-script test:unit
+
+    - name: Check dependencies for security advisories
+      run: composer audit --locked
