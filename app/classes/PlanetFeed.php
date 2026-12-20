@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Planet person
  */
@@ -14,19 +16,14 @@ class PlanetFeed extends SimplePie
      */
     public const TIMEOUT = 5;
 
-    public $name;
-    public $feed;
-    public $website;
-    public $isDown;
-
-    public function __construct($name, $feed, $website, $isDown)
-    {
-        $this->name    = $name;
-        $this->feed    = $feed;
-        $this->website = $website;
-        $this->isDown  = $isDown;
+    public function __construct(
+        public readonly string $name,
+        public readonly string $feed,
+        public readonly string $website,
+        public readonly bool $isDown,
+    ) {
         parent::__construct();
-        $this->set_item_class('PlanetItem');
+        $this->get_registry()->register(\SimplePie\Item::class, PlanetItem::class);
         $this->set_cache_location(__DIR__.'/../../cache');
         $this->set_autodiscovery_level(SIMPLEPIE_LOCATOR_NONE);
         $this->set_feed_url($this->getFeed());
@@ -37,27 +34,27 @@ class PlanetFeed extends SimplePie
     /**
      * A timeout <= 0 would mean "wait forever": use the default one instead.
      */
-    public function set_timeout(int $timeout = self::TIMEOUT)
+    public function set_timeout(int $timeout = self::TIMEOUT): void
     {
         parent::set_timeout($timeout > 0 ? $timeout : self::TIMEOUT);
     }
 
-    public function getFeed()
+    public function getFeed(): string
     {
         return $this->feed;
     }
 
-    public function getName()
+    public function getName(): string
     {
         return $this->name;
     }
 
-    public function getWebsite()
+    public function getWebsite(): string
     {
         return $this->website;
     }
 
-    public function getIsDown()
+    public function getIsDown(): bool
     {
         return $this->isDown;
     }
@@ -65,11 +62,11 @@ class PlanetFeed extends SimplePie
     /**
      * Compare two Person by their name.
      *
-     * @param  $person1
-     * @param  $person2
+     * @param  self $person1
+     * @param  self $person2
      * @return int
      */
-    public static function compare($person1, $person2)
+    public static function compare(self $person1, self $person2): int
     {
         return strcasecmp($person1->name, $person2->name);
     }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Fetch several remote feeds at the same time.
  *
@@ -47,8 +49,7 @@ class FeedFetcher
                 $id = spl_object_id($done['handle']);
                 [$key, $handle] = $transfers[$id];
                 $results[$key] = self::collect($requests[$key], $handle, $state[$id]);
-                curl_multi_remove_handle($multi, $handle);
-                curl_close($handle);
+                curl_multi_remove_handle($multi, $handle); // the handle is freed with its last reference
                 unset($transfers[$id], $state[$id]);
             }
 

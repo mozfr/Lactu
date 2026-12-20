@@ -1,70 +1,86 @@
 <?php
 
+declare(strict_types=1);
+
 class Opml
 {
-    var $_xml = null;
-    var $_currentTag = '';
+    /** OPML attribute (upper case, the XML parser folds case) => key of an entry */
+    private const MAP = [
+        'URL'         => 'website',
+        'HTMLURL'     => 'website',
+        'TEXT'        => 'name',
+        'TITLE'       => 'name',
+        'XMLURL'      => 'feed',
+        'DESCRIPTION' => 'description',
+        'ISDOWN'      => 'isDown',
+    ];
 
-    var $title = '';
-    var $entries = array();
-    var $map  =
-        array(
-            'URL'         => 'website',
-            'HTMLURL'     => 'website',
-            'TEXT'        => 'name',
-            'TITLE'       => 'name',
-            'XMLURL'      => 'feed',
-            'DESCRIPTION' => 'description',
-            'ISDOWN'      => 'isDown'
-        );
+    private string $currentTag = '';
 
+    public string $title = '';
 
-    function parse($data)
+    /** @var list<array<string, string>> */
+    public array $entries = [];
+
+    /**
+     * @return list<array<string, string>>
+     */
+    public function parse(string $data): array
     {
-        $this->_xml = xml_parser_create('UTF-8');
-        //xml_parser_set_option($this->_xml, XML_OPTION_CASE_FOLDING, false);
-        //xml_parser_set_option($this->_xml, XML_OPTION_SKIP_WHITE, true);
-        xml_set_object($this->_xml, $this);
-        xml_set_element_handler($this->_xml,'_openTag','_closeTag');
-        xml_set_character_data_handler ($this->_xml, '_cData');
+        $parser = xml_parser_create('UTF-8');
+        xml_set_element_handler($parser, $this->openTag(...), $this->closeTag(...));
+        xml_set_character_data_handler($parser, $this->cData(...));
 
-        xml_parse($this->_xml,$data);
-        xml_parser_free($this->_xml);
+        xml_parse($parser, $data);
+        unset($parser); // frees it
+
         return $this->entries;
     }
 
-
-    function _openTag($p,$tag,$attrs)
+    /**
+     * @param array<string, string> $attrs
+     */
+    private function openTag(XMLParser $parser, string $tag, array $attrs): void
     {
-        $this->_currentTag = $tag;
+        $this->currentTag = $tag;
 
-        if ($tag == 'OUTLINE')
-        {
+        if ($tag === 'TITLE') {
+            $this->title = '';
+        }
+
+        if ($tag === 'OUTLINE') {
             $i = count($this->entries);
-            foreach (array_keys($this->map) as $key)
-            {
-                if (isset($attrs[$key])) {
-                    $this->entries[$i][$this->map[$key]] = $attrs[$key];
+            foreach (self::MAP as $attribute => $key) {
+                if (isset($attrs[$attribute])) {
+                    $this->entries[$i][$key] = $attrs[$attribute];
                 }
             }
         }
     }
 
-    function _closeTag($p, $tag){
-        $this->_currentTag = '';
+    private function closeTag(XMLParser $parser, string $tag): void
+    {
+        $this->currentTag = '';
     }
 
-    function _cData($p, $cdata){
-        if ($this->_currentTag == 'TITLE'){
-            $this->title = $cdata;
+    private function cData(XMLParser $parser, string $cdata): void
+    {
+        // The parser gives the text in several parts, for example around "&amp;"
+        if ($this->currentTag === 'TITLE') {
+            $this->title .= $cdata;
         }
     }
 
-    function getTitle(){
+    public function getTitle(): string
+    {
         return $this->title;
     }
 
-    function getPeople(){
+    /**
+     * @return list<array<string, string>>
+     */
+    public function getPeople(): array
+    {
         return $this->entries;
     }
 }

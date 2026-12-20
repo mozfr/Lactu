@@ -1,14 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Planet configuration class
  */
 class PlanetConfig
 {
 
-    protected $conf = [];
+    /** @var array<string, mixed> */
+    protected array $conf = [];
 
-    public static $defaultConfig = [
+    /** @var array<string, mixed> */
+    public static array $defaultConfig = [
         'url'           => 'http://www.example.com/',
         'name'          => '',
         'locale'        => 'en',
@@ -26,110 +30,110 @@ class PlanetConfig
 
     /**
      * PlanetConfig constructor.
-     * @param array $userConfig
+     * @param array<string, mixed> $userConfig
      * @param bool  $useDefaultConfig
      */
-    public function __construct($userConfig = [], $useDefaultConfig = true)
+    public function __construct(array $userConfig = [], bool $useDefaultConfig = true)
     {
-        $default = $useDefaultConfig ? self::$defaultConfig : array();
+        $default = $useDefaultConfig ? self::$defaultConfig : [];
         $this->conf = $this->merge($default, $userConfig);
     }
 
     /**
      * Merge the configuration of the user in the default one.
      *
-     * @param array $default
-     * @param array $user
-     * @return array
+     * @param array<string, mixed> $default
+     * @param array<string, mixed> $user
+     * @return array<string, mixed>
      */
-    protected function merge($default = [], $user = [])
+    protected function merge(array $default = [], array $user = []): array
     {
         return array_merge($default, $this->normalizeArrayKeys($user));
     }
 
-    public function getUrl()
+    // The values come from a YAML file: cast them to the type we promise.
+
+    public function getUrl(): string
     {
-        return $this->conf['url'];
+        return (string) ($this->conf['url'] ?? self::$defaultConfig['url']);
     }
 
-    public function getName(){
-        return $this->conf['name'];
+    public function getName(): string
+    {
+        return (string) ($this->conf['name'] ?? self::$defaultConfig['name']);
     }
 
-    public function setName($name)
+    public function setName(string $name): void
     {
         $this->conf['name'] = $name;
     }
 
-    public function getCacheTimeout()
+    public function getCacheTimeout(): int
     {
-        return $this->conf['refresh'];
+        return (int) ($this->conf['refresh'] ?? self::$defaultConfig['refresh']);
     }
 
-    public function getOutputTimeout()
+    public function getOutputTimeout(): int
     {
-        return $this->conf['cache'];
-    }
-
-    /**
-     * @deprecated
-     * @return mixed
-     */
-    public function getShuffle()
-    {
-        return $this->conf['shuffle'];
-    }
-
-    public function getMaxDisplay()
-    {
-        return $this->conf['items'];
+        return (int) ($this->conf['cache'] ?? self::$defaultConfig['cache']);
     }
 
     /**
      * @deprecated
-     * @return mixed
      */
-    public function getNoHTML()
+    public function getShuffle(): int
     {
-        return $this->conf['nohtml'];
+        return (int) ($this->conf['shuffle'] ?? self::$defaultConfig['shuffle']);
+    }
+
+    public function getMaxDisplay(): int
+    {
+        return (int) ($this->conf['items'] ?? self::$defaultConfig['items']);
     }
 
     /**
      * @deprecated
-     * @return mixed
      */
-    public function getPostMaxLength()
+    public function getNoHTML(): int
     {
-        return $this->conf['postmaxlength'];
+        return (int) ($this->conf['nohtml'] ?? self::$defaultConfig['nohtml']);
     }
 
-    public function getCategories()
+    /**
+     * @deprecated
+     */
+    public function getPostMaxLength(): int
     {
-        return $this->conf['categories'];
+        return (int) ($this->conf['postmaxlength'] ?? self::$defaultConfig['postmaxlength']);
     }
 
-    public function toYaml()
+    public function getCategories(): string
+    {
+        return (string) ($this->conf['categories'] ?? self::$defaultConfig['categories']);
+    }
+
+    public function toYaml(): string
     {
         return Spyc::YAMLDump($this->conf, 4);
     }
 
     /**
-     * @return array
+     * @return array<string, mixed>
      */
-    public function toArray()
+    public function toArray(): array
     {
         return $this->conf;
     }
 
-    public function getDebug()
+    public function getDebug(): bool
     {
-        return $this->conf['debug'];
+        return (bool) ($this->conf['debug'] ?? self::$defaultConfig['debug']);
     }
 
     /**
-     * @return array
+     * @return array<string, mixed>
      */
-    public function getDefaultConfig()
+    public function getDefaultConfig(): array
     {
         return self::$defaultConfig;
     }
@@ -137,21 +141,21 @@ class PlanetConfig
     /**
      * Normalize the name of a configuration key.
      *
-     * @param  string $key
+     * @param  string|int $key
      * @return string
      */
-    protected function normalizeKeyName($key = null)
+    protected function normalizeKeyName(string|int $key): string
     {
-        return strtolower($key);
+        return strtolower((string) $key);
     }
 
     /**
      * Normalize all the keys of the array.
      *
-     * @param  array $array
-     * @return array
+     * @param  array<string|int, mixed> $array
+     * @return array<string|int, mixed>
      */
-    protected function normalizeArrayKeys($array = [])
+    protected function normalizeArrayKeys(array $array = []): array
     {
         foreach ($array as $key => $value) {
             $normalized = $this->normalizeKeyName($key);
@@ -169,7 +173,7 @@ class PlanetConfig
      *
      * @return mixed|null
      */
-    public function __get($key)
+    public function __get(string $key): mixed
     {
         $key = $this->normalizeKeyName($key);
 
@@ -181,10 +185,10 @@ class PlanetConfig
     /**
      * Generic configuration setter.
      *
-     * @param $key
-     * @param $value
+     * @param string $key
+     * @param mixed  $value
      */
-    public function __set($key, $value)
+    public function __set(string $key, mixed $value): void
     {
         $key = $this->normalizeKeyName($key);
 

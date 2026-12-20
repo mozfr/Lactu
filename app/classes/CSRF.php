@@ -1,21 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 class CSRF
 {
-    /** @var string */
-    const HMAC_ALGORITHM = 'sha1';
+    const string HMAC_ALGORITHM = 'sha1';
 
-    /** @var string */
-    const SESSION_KEY_NAME = '_csrf_key';
+    const string SESSION_KEY_NAME = '_csrf_key';
 
     /**
      * Ensure that a CSRF token is valid for a given action.
      *
-     * @param  string $token
-     * @param  string $action
+     * @param  mixed       $token  Normally a string, it comes from a form
+     * @param  string|null $action
      * @return bool
      */
-    public static function verify($token = '', $action = null)
+    public static function verify(mixed $token = '', ?string $action = null): bool
     {
         if (!is_string($token) || !is_string($action)) {
             return false;
@@ -32,7 +32,7 @@ class CSRF
      * @throws InvalidArgumentException
      * @return string
      */
-    public static function generate($action = null)
+    public static function generate(?string $action = null): string
     {
         if (!is_string($action)) {
             throw new InvalidArgumentException('A valid action must be defined.');
@@ -45,7 +45,7 @@ class CSRF
      *
      * @return string
      */
-    public static function getKey()
+    public static function getKey(): string
     {
         if (empty($_SESSION[self::SESSION_KEY_NAME])) {
             $_SESSION[self::SESSION_KEY_NAME] = random_bytes(16);

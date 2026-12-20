@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Path to the _custom_ directory.
  *
  * @param  string $file Append this filename to the returned path.
  * @return string
  */
-function custom_path($file = '')
+function custom_path(string $file = ''): string
 {
     return __DIR__.'/../custom' . (!empty($file) ? '/'.$file : '');
 }
@@ -17,7 +19,7 @@ function custom_path($file = '')
  * @param  string $file Append this filename to the returned path.
  * @return string
  */
-function views_path($file = '')
+function views_path(string $file = ''): string
 {
     return __DIR__.'/views' . (!empty($file) ? '/'.$file : '');
 }
@@ -28,7 +30,7 @@ function views_path($file = '')
  * @param  string $file Append this filename to the returned path.
  * @return string
  */
-function inc_path($file = '')
+function inc_path(string $file = ''): string
 {
     return __DIR__.'/inc' . (!empty($file) ? '/'.$file : '');
 }
@@ -93,7 +95,7 @@ function is_admin(): bool
  *
  * @return bool
  */
-function is_installed()
+function is_installed(): bool
 {
     return file_exists(custom_path('config.yml')) && file_exists(custom_path('people.opml'));
 }
@@ -105,7 +107,7 @@ function is_installed()
  * @param  string $comment
  * @return string
  */
-function _g($str, $comment='')
+function _g(string $str, string $comment = ''): string
 {
     return Simplel10n::getString($str, $comment);
 }
@@ -113,7 +115,7 @@ function _g($str, $comment='')
 /**
  * Reset the Lactu instance.
  */
-function removeCustomFiles()
+function removeCustomFiles(): void
 {
     $toRemove = [
         custom_path('config.yml'),
@@ -134,30 +136,15 @@ function removeCustomFiles()
  * Compare two strings in a constant-time manner.
  *
  * It returns `true` if both strings are exactly the same
- * (same size and same value).
+ * (same size and same value), and `false` for anything that is not a string.
  *
- * @param  string $known_string
- * @param  string $user_string
+ * @param  mixed $known_string
+ * @param  mixed $user_string
  * @return bool
  */
-function _hash_equals($known_string = '', $user_string = '')
+function _hash_equals(mixed $known_string = '', mixed $user_string = ''): bool
 {
-    // In our case, it's not problematic if `$known_string`'s 
-    // size leaks, we will only compare password hashes and 
-    // CSRF tokens—their size is already somehow public.
-    if (!is_string($known_string) || !is_string($user_string) 
-         || strlen($known_string) !== strlen($user_string)) {
-        return false;
-    }
-
-    $ret = 0;    
-
-    // Do not stop the comparison when a difference is found,
-    // always completely compare them.
-    for ($i = 0; $i < strlen($known_string); $i++) {
-        $ret |=  (ord($known_string[$i]) ^ ord($user_string[$i]));
-    }   
-
-    return !$ret;
+    return is_string($known_string)
+        && is_string($user_string)
+        && hash_equals($known_string, $user_string);
 }
-

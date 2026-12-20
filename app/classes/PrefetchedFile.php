@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * A SimplePie "file" (HTTP response) that can be served from a prefetched result.
  *

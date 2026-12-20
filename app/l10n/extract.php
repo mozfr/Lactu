@@ -186,7 +186,7 @@ function update_lang_files($source, $dest) {
         ob_end_clean();
         file_put_contents($lang_file_path. '.lang', $content);
 
-        unset($GLOBALS['locale']);
+        Simplel10n::reset();
      }
 
 

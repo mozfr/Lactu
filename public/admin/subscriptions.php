@@ -3,10 +3,6 @@
 require_once __DIR__.'/../../app/app.php';
 require_once __DIR__.'/../../app/inc/auth.inc.php';
 
-function removeSlashes(&$item, $key){
-    $item = stripslashes($item);
-}
-
 if (!$csrf->verify($_POST['_csrf'], 'feedmanage')) {
     die('Invalid CSRF token!');
 }
@@ -21,10 +17,6 @@ if (isset($_POST['opml']) || isset($_POST['add'])) {
     $newOpml = new Opml();
     $newOpml->title = $PlanetConfig->getName();
 
-    // Remove slashes if needed
-    if (get_magic_quotes_gpc() && isset($_POST['opml'])) {
-        array_walk_recursive($_POST['opml'], 'removeSlashes');
-    }
     // Delete/Save feeds
     if (isset($_POST['delete']) || isset($_POST['save'])){
         foreach ($_POST['opml'] as $person){

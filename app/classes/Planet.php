@@ -29,41 +29,36 @@ NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 */
 
+declare(strict_types=1);
+
 /**
  * Planet, main app class
  */
 class Planet
 {
-    /** @var PlanetConfig */
-    public $config;
+    public PlanetConfig $config;
 
     /** @var PlanetItem[] */
-    public $items;
+    public array $items = [];
 
     /** @var PlanetFeed[] */
-    public $people;
+    public array $people = [];
 
     /** @var PlanetError[] */
-    public $errors;
+    public array $errors = [];
 
     /**
      * Planet constructor.
-     *
-     * @param PlanetConfig $config
      */
-    public function __construct($config=null)
+    public function __construct(?PlanetConfig $config = null)
     {
-        $this->config = $config === null ? new PlanetConfig() : $config;
-
-        $this->items  = [];
-        $this->people = [];
-        $this->errors = [];
+        $this->config = $config ?? new PlanetConfig();
     }
 
     /**
-     * Getters
+     * @return PlanetItem[]
      */
-    public function getItems()
+    public function getItems(): array
     {
         $this->items = $this->_filterItemsByCategory(
             $this->items,
@@ -72,7 +67,10 @@ class Planet
         return $this->items;
     }
 
-    public function getPeople()
+    /**
+     * @return PlanetFeed[]
+     */
+    public function getPeople(): array
     {
         return $this->people;
     }
@@ -82,7 +80,7 @@ class Planet
      *
      * @param PlanetFeed $feed
      */
-    public function addPerson(&$feed)
+    public function addPerson(PlanetFeed $feed): void
     {
         $this->people[] = $feed;
     }
@@ -93,7 +91,7 @@ class Planet
      * @param  string  $file File to load the OPML from.
      * @return integer Number of people loaded.
      */
-    public function loadOpml($file)
+    public function loadOpml(string $file): int
     {
         if (!is_file($file)) {
             $this->errors[] = new PlanetError(3, $file.' is missing.');
@@ -104,10 +102,10 @@ class Planet
         $opml_people = $opml->getPeople();
         foreach ($opml_people as $opml_person){
             $person = new PlanetFeed(
-                $opml_person['name'],
-                $opml_person['feed'],
-                $opml_person['website'],
-                $opml_person['isDown']
+                $opml_person['name'] ?? '',
+                $opml_person['feed'] ?? '',
+                $opml_person['website'] ?? '',
+                (bool) ($opml_person['isDown'] ?? false)
             );
             $this->addPerson($person);
         }
@@ -117,7 +115,7 @@ class Planet
     /**
      * Load feeds
      */
-    public function loadFeeds()
+    public function loadFeeds(): void
     {
         //Is down it's filled by cron.php, $Planet->download(1.0) proccess
         $feeds = array_filter($this->people, fn ($feed) => !$feed->isDown);
@@ -140,7 +138,7 @@ class Planet
      *
      * @param PlanetFeed[] $feeds
      */
-    private function initFeeds(array $feeds)
+    private function initFeeds(array $feeds): void
     {
         $parallel = count($feeds) > 1 && function_exists('curl_multi_init');
 
@@ -182,7 +180,7 @@ class Planet
      *
      * @param float $max_load Percentage of feeds to load
      */
-    public function download($max_load=0.1)
+    public function download(float $max_load = 0.1): void
     {
         $max_load_feeds = ceil(count($this->people) * $max_load);
         $opml = OpmlManager::load(__DIR__.'/../../custom/people.opml');
@@ -234,9 +232,9 @@ class Planet
         OpmlManager::save($opml, __DIR__.'/../../custom/people.opml');
     }
 
-    public function sort()
+    public function sort(): void
     {
-        usort($this->items, array('PlanetItem','compare'));
+        usort($this->items, PlanetItem::compare(...));
     }
 
     /**
@@ -251,28 +249,26 @@ class Planet
      *
      * @return array resulting list of items
     */
-    public function _filterItemsByCategory($items, $categories = '')
+    public function _filterItemsByCategory(array $items, string $categories = ''): array
     {
         $categories = trim($categories);
 
-        if (empty($categories))
+        if ($categories === '') {
             return $items;
+        }
 
-        $categories         = array_map('trim', explode(',', strtolower($categories)));
-        $cb_category_filter =
-            function ($item) use ($categories)
-            {
-                if (!is_array($item_categories = $item->get_categories()))
-                    return false;
+        $wanted  = array_map('trim', explode(',', strtolower($categories)));
+        $matches = function ($item) use ($wanted): bool {
+            $itemCategories = $item->get_categories();
+            if (!is_array($itemCategories)) {
+                return false;
+            }
 
-                $item_categories = array_map(
-                    function ($i) { return strtolower($i->get_label()); },
-                    $item_categories
-                );
+            $labels = array_map(fn ($category) => strtolower((string) $category->get_label()), $itemCategories);
 
-                return array_intersect($categories, $item_categories);
-            };
+            return array_intersect($wanted, $labels) !== [];
+        };
 
-        return array_values(array_filter($items, $cb_category_filter));
+        return array_values(array_filter($items, $matches));
     }
 }
