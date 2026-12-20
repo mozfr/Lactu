@@ -20,8 +20,8 @@ header('Content-type: text/html; charset=UTF-8');
     <script type="text/javascript" nonce="<?=$cspNonce?>">
     document.body.className += 'js';
     </script>
+    <?php include(__DIR__.'/top.tpl.php'); ?>
     <div id="page">
-        <?php include(__DIR__.'/top.tpl.php'); ?>
 
         <div id="content">
             <?php if (0 == count($items)) : ?>
@@ -66,8 +66,8 @@ header('Content-type: text/html; charset=UTF-8');
         </div>
 
         <?php include_once(__DIR__.'/sidebar.tpl.php'); ?>
-
-        <?php include(__DIR__.'/footer.tpl.php'); ?>
     </div>
+
+    <?php include(__DIR__.'/footer.tpl.php'); ?>
 </body>
 </html>

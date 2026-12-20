@@ -17,18 +17,4 @@ usort($all_people, ['PlanetFeed', 'compare']);
         <a href="opml.php"><img src="assets/img/opml.png" alt="<?=_g('Feed')?>" height="12" width="12" />&nbsp;<?=_g('All feeds in OPML format')?></a>
         </p>
     </div>
-
-    <div>
-        <h2><?=_g('Syndicate')?></h2>
-        <ul>
-            <li><img src="assets/img/feed.png" alt="<?=_g('Feed')?>" height="12" width="12" />&nbsp;<a href="atom.php"><?=_g('Feed (ATOM)')?></a></li>
-        </ul>
-    </div>
-
-    <div>
-        <h2><?=_g('Archives')?></h2>
-        <ul>
-            <li><a href="?type=archive"><?=_g('See all headlines')?></a></li>
-        </ul>
-    </div>
 </div>
