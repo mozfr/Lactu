@@ -23,14 +23,15 @@ $cache_duration = $PlanetConfig->getOutputTimeout()*60;
 Cache::setStore(__DIR__ . '/../' . $conf['cachedir'] . '/');
 
 //Go display
-if (!isset($_GET['type']) ||
-    !is_file(__DIR__.'/../app/views/'.$_GET['type'].'/index.tpl.php') ||
-    strpos($_GET['type'], DIRECTORY_SEPARATOR) || strpos($GET['type'], '..')){
-    $_GET['type'] = 'default';
+$type = $_GET['type'] ?? '';
+if (!is_string($type)
+    || !preg_match('/^[A-Za-z0-9_-]+$/', $type)
+    || !is_file(__DIR__.'/../app/views/'.$type.'/index.tpl.php')) {
+    $type = 'default';
 }
 
-if (!OutputCache::Start($_GET['type'], $cache_key, $cache_duration)) {
-    include_once(__DIR__.'/../app/views/'.$_GET['type'].'/index.tpl.php');
+if (!OutputCache::Start($type, $cache_key, $cache_duration)) {
+    include_once(__DIR__.'/../app/views/'.$type.'/index.tpl.php');
     OutputCache::End();
 }
 

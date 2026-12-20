@@ -1,4 +1,5 @@
 <?php
+use GuzzleHttp\Client;
 use Symfony\Component\Process\Process;
 
 require_once 'GuzzleHarness.php';
@@ -105,5 +106,108 @@ class InstallTest extends GuzzleHarness {
             'Your Lactu is ready.',
             $this->getBodyAsString($res->getBody())
         );
+    }
+
+    /**
+     * A client that keeps its session cookie and doesn't follow redirections.
+     */
+    private function browser(): Client
+    {
+        return new Client([
+            'base_uri'        => 'http://' . self::$host . ':' . self::$port,
+            'timeout'         => 5,
+            'cookies'         => true,
+            'allow_redirects' => false,
+            'http_errors'     => false,
+        ]);
+    }
+
+    private function install(Client $client, string $password = 'admin', string $locale = 'en'): void
+    {
+        $res = $client->request('POST', '/install.php', ['form_params' => [
+            'url'      => 'http://127.0.0.1:8081/',
+            'title'    => 'My website',
+            'password' => $password,
+            'locale'   => $locale,
+        ]]);
+        $this->assertStringContainsString('Your Lactu is ready.', (string) $res->getBody());
+    }
+
+    public function test_admin_requires_the_password_and_keeps_the_session(): void
+    {
+        // A password with "$", which would be interpolated if the hash was written in double quotes
+        $password = 'S3cret$x"y\'z';
+        $browser = $this->browser();
+        $this->install($browser, $password);
+
+        // Not logged in
+        $res = $browser->get('/admin/');
+        $this->assertSame(302, $res->getStatusCode());
+        $this->assertSame('login.php', $res->getHeaderLine('Location'));
+
+        // Wrong password: back to the form, still not logged in
+        $res = $browser->post('/admin/login.php', ['form_params' => ['password' => 'admin']]);
+        $this->assertSame(200, $res->getStatusCode());
+        $this->assertSame(302, $browser->get('/admin/')->getStatusCode());
+
+        // The old way of authenticating (the md5 of the password in a cookie) is gone
+        $forged = $this->browser();
+        $forged->get('/admin/login.php', ['headers' => ['Cookie' => 'auth=' . md5($password)]]);
+        $this->assertSame(302, $forged->get('/admin/', ['headers' => ['Cookie' => 'auth=' . md5($password)]])->getStatusCode());
+
+        // Right password
+        $res = $browser->post('/admin/login.php', ['form_params' => ['password' => $password]]);
+        $this->assertSame(302, $res->getStatusCode());
+        $this->assertSame('index.php', $res->getHeaderLine('Location'));
+        $this->assertSame(200, $browser->get('/admin/')->getStatusCode());
+
+        // Logout
+        $browser->get('/admin/logout.php');
+        $this->assertSame(302, $browser->get('/admin/')->getStatusCode());
+    }
+
+    public function test_password_is_stored_hashed(): void
+    {
+        $this->install($this->browser(), 'admin');
+
+        $stored = file_get_contents(inc_path('pwd.inc.php'));
+        $this->assertStringNotContainsString('admin', $stored);
+        $this->assertStringNotContainsString(md5('admin'), $stored);
+        $this->assertStringContainsString('$password_hash', $stored);
+
+        $this->assertTrue(check_password('admin'));
+        $this->assertFalse(check_password('Admin'));
+        $this->assertFalse(check_password(''));
+    }
+
+    public function test_locale_is_validated_at_install(): void
+    {
+        $this->install($this->browser(), 'admin', 'fr');
+        $this->assertStringContainsString('locale: fr', file_get_contents(custom_path('config.yml')));
+        removeCustomFiles();
+
+        // This file exists, but it's not a plain locale name
+        $this->install($this->browser(), 'admin', '../l10n/fr');
+        $this->assertStringContainsString('locale: en', file_get_contents(custom_path('config.yml')));
+    }
+
+    public function test_view_type_cannot_escape_the_views_folder(): void
+    {
+        $browser = $this->browser();
+        $this->install($browser);
+
+        $default = (string) $browser->get('/')->getBody();
+        $this->assertStringContainsString('<html', $default);
+
+        foreach (['../../admin/login', '..', 'nope', '../views/default'] as $type) {
+            $res = $browser->get('/', ['query' => ['type' => $type]]);
+            $this->assertSame(200, $res->getStatusCode(), $type);
+            $this->assertSame($default, (string) $res->getBody(), $type);
+        }
+
+        // Not even a string
+        $res = $browser->get('/?type[]=default');
+        $this->assertSame(200, $res->getStatusCode());
+        $this->assertSame($default, (string) $res->getBody());
     }
 }

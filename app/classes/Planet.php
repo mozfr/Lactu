@@ -61,26 +61,6 @@ class Planet
     }
 
     /**
-     * Compare the supplied password with the known one.
-     *
-     * This functions uses a type-safe and timing-safe comparison, in order to
-     * improve the security of the authentication.
-     *
-     * Read more about this sort of attacks (used for the < PHP 5.6.0 implementation):
-     *  - https://security.stackexchange.com/questions/83660/simple-string-comparisons-not-secure-against-timing-attacks
-     *  - https://github.com/laravel/framework/blob/a1dc78820d2dbf207dbdf0f7075f17f7021c4ee8/src/Illuminate/Support/Str.php#L289
-     *  - https://github.com/symfony/security-core/blob/master/Util/StringUtils.php#L39
-     *
-     * @param  string $known
-     * @param  string $supplied
-     * @return bool
-     */
-    public static function authenticateUser(string $known = '', string  $supplied = ''): bool
-    {
-        return hash_equals( (string) $known, $supplied);
-    }
-
-    /**
      * Getters
      */
     public function getItems()

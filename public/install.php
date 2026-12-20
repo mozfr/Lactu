@@ -13,10 +13,12 @@ if (is_installed()) {
     $status = 'installed';
 } elseif (isset($_POST['url'])) {
 
-    // Do no try to use the file of an invalid locale
-    if (strstr($_POST['locale'], '..') !== false
-    || !file_exists(__DIR__ . "/../app/l10n/${_REQUEST['locale']}.lang")) {
-        $_POST['locale'] = 'en';
+    // Do not try to use the file of an invalid locale
+    // (not named $locale: Simplel10n keeps its translations in the global $locale)
+    $selectedLocale = (string) ($_POST['locale'] ?? '');
+    if (!preg_match('/^[A-Za-z0-9_-]+$/', $selectedLocale)
+    || !is_file(__DIR__ . "/../app/l10n/$selectedLocale.lang")) {
+        $selectedLocale = 'en';
     }
 
     $save = array();
@@ -24,7 +26,7 @@ if (is_installed()) {
     $config = array_merge(PlanetConfig::$defaultConfig, [
         'url'    => $_POST['url'],
         'name'   => filter_var($_POST['title'], FILTER_SANITIZE_SPECIAL_CHARS),
-        'locale' => $_POST['locale'],
+        'locale' => $selectedLocale,
     ]);
 
     $CreatePlanetConfig = new PlanetConfig($config);
@@ -33,9 +35,9 @@ if (is_installed()) {
     OpmlManager::save(new Opml(), custom_path('people.opml'));
 
     //Save password
-    $save['password'] = file_put_contents(inc_path('pwd.inc.php'), '<?php $login="admin"; $password="'.md5($_POST['password']).'"; ?>');
+    $save['password'] = save_password((string) ($_POST['password'] ?? ''));
 
-    if (0 != ($save['config'] + $save['password'])) {
+    if ($save['config'] !== false && $save['password']) {
         $status = 'installed';
     }
 } else {

@@ -2,10 +2,11 @@
 
 require_once __DIR__.'/../../app/app.php';
 
-if (isset($_POST['password'])) {
-    session_regenerate_id();
-    setcookie('auth',md5($_POST['password']));
+if (isset($_POST['password']) && is_string($_POST['password']) && check_password($_POST['password'])) {
+    session_regenerate_id(true);
+    $_SESSION['admin'] = true;
     header('Location: index.php');
+    die();
 }
 
 $page_content = <<<FRAGMENT

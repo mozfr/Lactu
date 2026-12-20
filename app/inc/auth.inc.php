@@ -1,11 +1,6 @@
 <?php
-include dirname(__FILE__).'/pwd.inc.php';
-if (!class_exists('Planet')) {
-    require __DIR__.'/../../vendor/autoload.php';
-}
-
-if (!Planet::authenticateUser($_COOKIE['auth'], $password)) {
-    setcookie('auth', '', time() - 3600);
+// Included by the administration pages: only let the administrator in
+if (!is_admin()) {
     header('Location: login.php');
     die();
 }
