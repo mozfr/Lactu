@@ -22,5 +22,20 @@
         "files": [
             "app/helpers.php"
         ]
+    },
+    "scripts": {
+        "cache:clear": "rm -f cache/*.cache ; echo \"\\033[0;32mCache cleared\"",
+        "cache:clean": "composer cache:clear",
+        "test:unit": "php -d zend.assertions=1 vendor/bin/phpunit",
+        "test:unitcov": "XDEBUG_MODE=coverage php -d zend.assertions=1 vendor/bin/phpunit --coverage-text",
+        "test:coverage": "XDEBUG_MODE=coverage php -d zend.assertions=1 vendor/bin/phpunit --coverage-text | tail -15",
+        "test:lint": "find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 -P4 php -l > /dev/null && echo \"\\033[0;32mAll PHP files are valid\"",
+        "test:all": [
+            "@test:lint",
+            "@test:unitcov"
+        ],
+        "test": [
+            "@test:unit"
+        ]
     }
 }

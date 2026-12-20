@@ -7,7 +7,11 @@ no JS build step. Dependencies: SimplePie (feeds) and Spyc (YAML config).
 ## Commands
 
 - Dev server: `./run` (http://localhost:8082, serves `public/`) · `./run browser-sync`
-- Tests: `./run tests` — or `vendor/bin/phpunit`
+- Unit tests: `composer test:unit` (PHPUnit) — or `vendor/bin/phpunit`
+- Full check: `composer test:all` (lint → PHPUnit with coverage; `./run tests` runs it)
+- Lint: `composer test:lint` · Coverage summary: `composer test:coverage`
+  (coverage requires Xdebug)
+- Clear caches: `composer cache:clear`
 - Tab completion: `source <(./run completion)` (or `./run completion zsh`)
 - Install dependencies: `composer install`
 

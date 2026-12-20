@@ -109,7 +109,7 @@ then
         exit 1
     fi
     # The test suite starts its own PHP server (symfony/process)
-    vendor/bin/phpunit
+    composer test:all
     exit $?
 fi
 
