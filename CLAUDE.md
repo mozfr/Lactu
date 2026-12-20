@@ -28,6 +28,11 @@ so don't run the tests against an instance whose data you want to keep.
   Every entry point requires it first.
 - `app/classes/` — PSR-0 autoloaded classes (`Planet`, `PlanetFeed`, `PlanetConfig`,
   `Opml*`, `Cache`/`OutputCache`, `CSRF`, `Simplel10n`).
+- Feed fetching: `Planet::initFeeds()` fetches all the feeds that need it in parallel
+  (`FeedFetcher`, curl_multi) so that unresponsive feeds cost one `PlanetFeed::TIMEOUT`
+  in total, not one each. SimplePie still does the caching and parsing: it is run
+  once to find out which feeds need the network (`PrefetchedFile` records those
+  requests), then again with the responses. Never set a timeout <= 0 (= wait forever).
 - `app/helpers.php` — global helpers: `custom_path()`, `views_path()`, `inc_path()`,
   `is_installed()`, `_g()` (translation), `removeCustomFiles()` (used by tests).
 - `app/views/{default,archive}/` — front page templates, picked with `?type=`.

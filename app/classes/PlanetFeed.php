@@ -34,6 +34,14 @@ class PlanetFeed extends SimplePie
         $this->set_stupidly_fast(true);
     }
 
+    /**
+     * A timeout <= 0 would mean "wait forever": use the default one instead.
+     */
+    public function set_timeout(int $timeout = self::TIMEOUT)
+    {
+        parent::set_timeout($timeout > 0 ? $timeout : self::TIMEOUT);
+    }
+
     public function getFeed()
     {
         return $this->feed;

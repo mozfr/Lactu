@@ -139,15 +139,62 @@ class Planet
      */
     public function loadFeeds()
     {
-        foreach ($this->people as $feed) {
-            //Is down it's filled by cron.php, $Planet->download(1.0) proccess
-            if (!$feed->isDown) {
-                $feed->init();
-                $this->items = array_merge($this->items, $feed->get_items());
-            }
+        //Is down it's filled by cron.php, $Planet->download(1.0) proccess
+        $feeds = array_filter($this->people, fn ($feed) => !$feed->isDown);
 
+        $this->initFeeds($feeds);
+
+        foreach ($feeds as $feed) {
+            $this->items = array_merge($this->items, $feed->get_items());
         }
         $this->sort();
+    }
+
+    /**
+     * Initialize feeds: read them from the cache or fetch them if it has expired.
+     *
+     * SimplePie fetches one feed after the other, so each unresponsive feed would
+     * add PlanetFeed::TIMEOUT seconds to the total. Instead, we let it work out
+     * from its cache which feeds need to be fetched (without fetching them),
+     * fetch all of those at the same time, then let it read the results.
+     *
+     * @param PlanetFeed[] $feeds
+     */
+    private function initFeeds(array $feeds)
+    {
+        $parallel = count($feeds) > 1 && function_exists('curl_multi_init');
+
+        if (!$parallel) {
+            foreach ($feeds as $feed) {
+                $feed->init();
+            }
+            return;
+        }
+
+        PrefetchedFile::startRecording();
+
+        try {
+            // Pass 1: feeds with a valid cache are done, the others only record their request
+            $postponed = [];
+            foreach ($feeds as $feed) {
+                $feed->get_registry()->register(\SimplePie\File::class, PrefetchedFile::class);
+                $before = PrefetchedFile::recordedCount();
+                $feed->init();
+                if (PrefetchedFile::recordedCount() > $before) {
+                    $postponed[] = $feed;
+                }
+            }
+
+            // Pass 2: fetch everything at once
+            PrefetchedFile::setResponses(FeedFetcher::fetchAll(PrefetchedFile::stopRecording()));
+
+            // Pass 3: SimplePie handles the responses like it would have fetched them itself
+            foreach ($postponed as $feed) {
+                $feed->init();
+            }
+        } finally {
+            PrefetchedFile::reset();
+        }
     }
 
     /**
@@ -181,8 +228,11 @@ class Planet
                     CURLOPT_SSL_VERIFYPEER => false
                 ]);
             }
+        }
 
-            $feed->init();
+        $this->initFeeds($this->people);
+
+        foreach ($this->people as $feed) {
             $isDown = '';
 
             // http://simplepie.org/wiki/reference/simplepie/merge_items ?
