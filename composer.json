@@ -13,7 +13,8 @@
     "require-dev": {
         "guzzlehttp/guzzle": "^7.8",
         "phpunit/phpunit": "^11",
-        "symfony/process": "^7.3"
+        "symfony/process": "^7.3",
+        "rector/rector": "^2.9"
     },
     "autoload": {
         "psr-0": {
@@ -26,6 +27,8 @@
     "scripts": {
         "cache:clear": "rm -f cache/*.cache ; echo \"\\033[0;32mCache cleared\"",
         "cache:clean": "composer cache:clear",
+        "rector": "vendor/bin/rector process --dry-run",
+        "rector:fix": "vendor/bin/rector process",
         "test:unit": "php -d zend.assertions=1 vendor/bin/phpunit",
         "test:unitcov": "XDEBUG_MODE=coverage php -d zend.assertions=1 vendor/bin/phpunit --coverage-text",
         "test:coverage": "XDEBUG_MODE=coverage php -d zend.assertions=1 vendor/bin/phpunit --coverage-text | tail -15",

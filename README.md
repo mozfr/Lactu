@@ -46,6 +46,7 @@ composer test:unitcov   # Run unit tests + code coverage report (requires Xdebug
 composer test:coverage  # Same, only display the end of the coverage report (requires Xdebug)
 composer test:lint      # Check that all PHP files are valid
 composer cache:clear    # Empty the cache folder
+composer rector         # Show what Rector would change to keep the code up to PHP 8.4 (`composer rector:fix` applies it)
 ```
 
 `./run tests` is a shortcut for `composer test:all`. The tests start their own

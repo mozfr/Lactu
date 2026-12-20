@@ -12,6 +12,8 @@ no JS build step. Dependencies: SimplePie (feeds) and Spyc (YAML config).
 - Lint: `composer test:lint` · Coverage summary: `composer test:coverage`
   (coverage requires Xdebug)
 - Clear caches: `composer cache:clear`
+- Rector (PHP 8.4 rule set, see `rector.php`): `composer rector` shows what it would change,
+  `composer rector:fix` applies it. Not part of `test:all`.
 - Tab completion: `source <(./run completion)` (or `./run completion zsh`)
 - Install dependencies: `composer install`
 
