@@ -2,7 +2,7 @@
 /custom/config.yml
 /custom/people.opml
 /custom/people.opml.bak
-/admin/inc/pwd.inc.php
+/app/inc/pwd.inc.php
 
 .phpunit.cache
 /vendor/

@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/app/app.php';
+require_once __DIR__.'/../app/app.php';
 
 // This is an helper function returning an html table row to avoid code duplication
 function installStatus($str, $msg, $result) {
@@ -15,7 +15,7 @@ if (is_installed()) {
 
     // Do no try to use the file of an invalid locale
     if (strstr($_POST['locale'], '..') !== false
-    || !file_exists(__DIR__ . "/app/l10n/${_REQUEST['locale']}.lang")) {
+    || !file_exists(__DIR__ . "/../app/l10n/${_REQUEST['locale']}.lang")) {
         $_POST['locale'] = 'en';
     }
 
@@ -33,7 +33,7 @@ if (is_installed()) {
     OpmlManager::save(new Opml(), custom_path('people.opml'));
 
     //Save password
-    $save['password'] = file_put_contents(admin_path('inc/pwd.inc.php'), '<?php $login="admin"; $password="'.md5($_POST['password']).'"; ?>');
+    $save['password'] = file_put_contents(inc_path('pwd.inc.php'), '<?php $login="admin"; $password="'.md5($_POST['password']).'"; ?>');
 
     if (0 != ($save['config'] + $save['password'])) {
         $status = 'installed';
@@ -53,15 +53,15 @@ if (is_installed()) {
     $tests = array(
         '/custom',
         '/custom/people.opml',
-        '/admin/inc/pwd.inc.php',
+        '/app/inc/pwd.inc.php',
         '/cache',
     );
 
     // We now test that all required files and directories are writable.
     foreach ($tests as $v) {
-        if(touch(__DIR__ . $v)) {
+        if(touch(dirname(__DIR__) . $v)) {
             $strInstall .= installStatus("<code>$v</code> is writable", 'OK', true);
-            unlink(__DIR__.$v);
+            unlink(dirname(__DIR__) . $v);
         } else {
             $strInstall .= installStatus("<code>$v</code> is writable", 'FAIL',false);
             $strRecommendation .= "<li>Make <code>$v</code> writable with CHMOD</li>";

@@ -129,5 +129,5 @@ fi
 # The "[date] PHP x.y.z Development Server (http://...) started" banner is
 # hardcoded in PHP, rewrite it without the timestamp and URL (printed above).
 # cli_server.color keeps the colored log output even though stderr is piped.
-php -d cli_server.color=1 -S "${SERVER}" -t . 2>&1 \
+php -d cli_server.color=1 -S "${SERVER}" -t public/ 2>&1 \
     | sed -u -E "s|^\[[^]]*\] (PHP [^ ]+ Development Server) \(http://${SERVER}\) started$|\1 started (CTRL+C to stop)|"

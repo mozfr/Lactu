@@ -1,10 +1,10 @@
 <?php
 
-require_once __DIR__ . '/../app/app.php';
-require_once __DIR__ . '/inc/auth.inc.php';
+require_once __DIR__.'/../../app/app.php';
+require_once __DIR__.'/../../app/inc/auth.inc.php';
 error_log(__FILE__ . ' ' . __LINE__);
 //Load configuration
-$config_file = __DIR__ . '/../custom/config.yml';
+$config_file = __DIR__.'/../../custom/config.yml';
 
 if (is_file($config_file)){
     $conf = Spyc::YAMLLoad($config_file);
@@ -17,7 +17,7 @@ if (is_file($config_file)){
 $Planet = new Planet($PlanetConfig);
 
 //Load
-if (0 < $Planet->loadOpml(__DIR__ . '/../custom/people.opml')) {
+if (0 < $Planet->loadOpml(__DIR__.'/../../custom/people.opml')) {
     $Planet->loadFeeds();
     $items = $Planet->getItems();
 }

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://github.com/Lactu/Lactu/raw/master/custom/img/Lactu%40128w.png">
+  <img src="https://github.com/Lactu/Lactu/raw/master/public/assets/img/Lactu%40128w.png">
 </p>
 
 
@@ -16,6 +16,20 @@ It can be used to blend articles from different blogs with same interests into a
 
 Lactu is simple: it only aggregates feeds and spits them out in one single page.
 It does not archive articles, it does not do comments nor votes.
+
+Repository layout
+-----------------
+```
+public/    Web root: entry points (index.php, atom.php, install.php...), admin/ and assets/
+app/       Application code: classes/, views/ (templates), l10n/, inc/ (authentication)
+custom/    Your data, outside the web root: config.yml and people.opml
+cache/     Feed and page cache (must be writable)
+tests/     PHPUnit tests
+```
+
+Your web server must use the `public/` folder as its document root.
+For development, `./run` starts the PHP built-in server on http://localhost:8082
+and `./run tests` runs the test suite (type `./run help` for all commands).
 
 Requirements
 ------------

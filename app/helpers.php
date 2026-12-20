@@ -19,18 +19,18 @@ function custom_path($file = '')
  */
 function views_path($file = '')
 {
-    return custom_path('views/' . $file);
+    return __DIR__.'/views' . (!empty($file) ? '/'.$file : '');
 }
 
 /**
- * Path to the _admin_ directory.
+ * Path to the _inc_ directory (authentication files).
  *
  * @param  string $file Append this filename to the returned path.
  * @return string
  */
-function admin_path($file = '')
+function inc_path($file = '')
 {
-    return __DIR__.'/../admin' . (!empty($file) ? '/'.$file : '');
+    return __DIR__.'/inc' . (!empty($file) ? '/'.$file : '');
 }
 
 /**

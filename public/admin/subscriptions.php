@@ -1,7 +1,7 @@
 <?php
 
-require_once __DIR__ . '/../app/app.php';
-require_once __DIR__ . '/inc/auth.inc.php';
+require_once __DIR__.'/../../app/app.php';
+require_once __DIR__.'/../../app/inc/auth.inc.php';
 
 function removeSlashes(&$item, $key){
     $item = stripslashes($item);
@@ -14,7 +14,7 @@ if (!$csrf->verify($_POST['_csrf'], 'feedmanage')) {
 if (isset($_POST['opml']) || isset($_POST['add'])) {
 
     // Load old OPML
-    $oldOpml = OpmlManager::load(__DIR__.'/../custom/people.opml');
+    $oldOpml = OpmlManager::load(__DIR__.'/../../custom/people.opml');
     if ($PlanetConfig->getName() === '') {
         $PlanetConfig->setName($oldOpml->getTitle());
     }
@@ -65,10 +65,10 @@ if (isset($_POST['opml']) || isset($_POST['add'])) {
     }
 
     // Backup old OPML
-    OpmlManager::backup(__DIR__.'/../custom/people.opml');
+    OpmlManager::backup(__DIR__.'/../../custom/people.opml');
 
     // Save new OPML
-    OpmlManager::save($newOpml, __DIR__.'/../custom/people.opml');
+    OpmlManager::save($newOpml, __DIR__.'/../../custom/people.opml');
 }
 header("Location: index.php");
 die();

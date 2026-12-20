@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/../app/app.php';
+require_once __DIR__.'/../../app/app.php';
 
 if (isset($_POST['password'])) {
     session_regenerate_id();

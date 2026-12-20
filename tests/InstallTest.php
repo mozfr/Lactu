@@ -20,7 +20,7 @@ class InstallTest extends GuzzleHarness {
     public static function setUpBeforeClass():void
     {
         // Configuration
-        $docRoot = __DIR__ . '/../';
+        $docRoot = __DIR__ . '/../public/';
         $pidFile = __DIR__ . '/php-server.pid';
 
         // Define the command
@@ -85,7 +85,7 @@ class InstallTest extends GuzzleHarness {
         $this->client->get('/install.php');
         $this->assertFalse(file_exists(custom_path('people.opml')));
         $this->assertFalse(file_exists(custom_path('config.yml')));
-        $this->assertFalse(file_exists(custom_path('inc/pwc.inc.php')));
+        $this->assertFalse(file_exists(inc_path('pwd.inc.php')));
     }
 
     public function test_install_button():void
