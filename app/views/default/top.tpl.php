@@ -2,6 +2,7 @@
             <h1 id="top"><a class="mozfrtext" href="<?php echo h(safe_url($PlanetConfig->getUrl())); ?>">moz<span>fr</span></a></h1>
             <nav id="nav-main" role="navigation">
                 <ul>
+                    <li><a href="https://www.mozfr.org">Accueil</a></li>
                     <li><a href="https://blog.mozfr.org">Nouvelles</a></li>
                     <li><a href="https://forums.mozfr.org">Forums</a></li>
                     <li><a href="https://planete.mozfr.org">Planète</a></li>
