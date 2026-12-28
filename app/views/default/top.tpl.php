@@ -10,5 +10,4 @@
                     <li><a href="https://www.mozfr.org/manifesto/">À propos</a></li>
                 </ul>
             </nav>
-            <a class="cta" href="atom.php"><?=_g('Feed (ATOM)')?></a>
         </header>

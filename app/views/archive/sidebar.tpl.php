@@ -16,6 +16,7 @@ usort($all_people, ['PlanetFeed', 'compare']);
         <p>
         <a href="opml.php"><img src="assets/img/opml.png" alt="<?=_g('Feed')?>" height="12" width="12" />&nbsp;<?=_g('All feeds in OPML format')?></a>
         </p>
+        <a class="cta sidebar-cta" href="atom.php"><?=_g('Feed (ATOM)')?></a>
         <a class="cta sidebar-cta" href="./"><?=_g('Back to main page')?></a>
     </div>
 </div>
