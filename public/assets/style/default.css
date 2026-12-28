@@ -203,7 +203,7 @@ p, li {
     padding: .45rem .9rem;
     border-radius: 999px;
     color: var(--text);
-    font-weight: 500;
+    font-weight: 400;
     font-size: .95rem;
     transition: background-color .15s, color .15s;
 }
