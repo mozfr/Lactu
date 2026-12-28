@@ -155,25 +155,31 @@ p, li {
 
 #top {
     margin: 0;
-    font-size: 1.6rem;
-    line-height: 1.5;
 }
 
-#top a,
-#top a:visited {
+.mozfrtext,
+.mozfrtext:visited {
     display: inline-block;
     padding: 0 10px;
     color: #fff;
     background: #15111f;
-    font-family: var(--font-title);
+    font-family: "Zilla Slab", serif;
     font-weight: 700;
+    font-size: 1.6rem;
+    line-height: 1.5;
     border-radius: 6px 6px 0 0;
     border-bottom: 4px solid;
     border-image: var(--rainbow) 1;
     transition: transform .15s;
 }
 
-#top a:hover {
+.mozfrtext span {
+    font-style: italic;
+    font-weight: 300;
+    color: deepskyblue;
+}
+
+.mozfrtext:hover {
     text-decoration: none;
     transform: translateY(-2px);
 }
@@ -458,7 +464,7 @@ p, li {
         padding: .5rem 1rem;
     }
 
-    #top {
+    .mozfrtext {
         font-size: 1.25rem;
     }
 

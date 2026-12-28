@@ -1,5 +1,5 @@
         <header id="header">
-            <h1 id="top"><a href="<?php echo h(safe_url($PlanetConfig->getUrl())); ?>"><?php echo $PlanetConfig->getName(); ?></a></h1>
+            <h1 id="top"><a class="mozfrtext" href="<?php echo h(safe_url($PlanetConfig->getUrl())); ?>">moz<span>fr</span></a></h1>
             <nav id="nav-main" role="navigation">
                 <ul>
                     <li><a href="https://blog.mozfr.org">Nouvelles</a></li>
