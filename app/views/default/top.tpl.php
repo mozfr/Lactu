@@ -8,7 +8,6 @@
                     <li><a class="active" href="https://planete.mozfr.org">Planète</a></li>
                     <li><a href="https://www.mozfr.org/participer/">Participer</a></li>
                     <li><a href="https://www.mozfr.org/manifesto/">À propos</a></li>
-                    <li><a href="?type=archive"><?=_g('See all headlines')?></a></li>
                 </ul>
             </nav>
             <a class="cta" href="atom.php"><?=_g('Feed (ATOM)')?></a>

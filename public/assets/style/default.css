@@ -295,6 +295,12 @@ p, li {
     margin-right: .35rem;
 }
 
+#sidebar .sidebar-cta {
+    display: block;
+    margin-top: 1rem;
+    text-align: center;
+}
+
 /* Article
 *******************************************************************************/
 
