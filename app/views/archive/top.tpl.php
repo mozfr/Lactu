@@ -5,7 +5,7 @@
                     <li><a href="https://www.mozfr.org">Accueil</a></li>
                     <li><a href="https://blog.mozfr.org">Nouvelles</a></li>
                     <li><a href="https://forums.mozfr.org">Forums</a></li>
-                    <li><a href="https://planete.mozfr.org">Planète</a></li>
+                    <li><a class="active" href="https://planete.mozfr.org">Planète</a></li>
                     <li><a href="https://www.mozfr.org/participer/">Participer</a></li>
                     <li><a href="https://www.mozfr.org/manifesto/">À propos</a></li>
                     <li><a href="./"><?=_g('Back to main page')?></a></li>

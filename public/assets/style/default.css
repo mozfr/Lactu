@@ -208,7 +208,8 @@ p, li {
     transition: background-color .15s, color .15s;
 }
 
-#nav-main a:hover {
+#nav-main a:hover,
+#nav-main a.active {
     background: var(--accent-soft);
     color: var(--accent);
     text-decoration: none;
