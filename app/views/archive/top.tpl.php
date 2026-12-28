@@ -1,7 +1,12 @@
         <header id="header">
             <h1 id="top"><a href="<?php echo h(safe_url($PlanetConfig->getUrl())); ?>"><?php echo $PlanetConfig->getName(); ?></a></h1>
-            <nav id="nav-main">
+            <nav id="nav-main" role="navigation">
                 <ul>
+                    <li><a href="https://blog.mozfr.org">Nouvelles</a></li>
+                    <li><a href="https://forums.mozfr.org">Forums</a></li>
+                    <li><a href="https://planete.mozfr.org">Planète</a></li>
+                    <li><a href="https://www.mozfr.org/participer/">Participer</a></li>
+                    <li><a href="https://www.mozfr.org/manifesto/">À propos</a></li>
                     <li><a href="./"><?=_g('Back to main page')?></a></li>
                 </ul>
             </nav>
