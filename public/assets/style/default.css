@@ -146,7 +146,7 @@ p, li {
     align-items: center;
     justify-content: space-between;
     gap: .75rem 1.5rem;
-    padding: .75rem max(1.5rem, calc((100% - 78rem) / 2 + 1.5rem));
+    padding: .75rem max(1.5rem, calc((100% - 1100px) / 2));
     background: color-mix(in srgb, var(--bg) 80%, transparent);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -215,6 +215,8 @@ p, li {
     text-decoration: none;
 }
 
+.getfirefox,
+.getfirefox:visited,
 .cta,
 .cta:visited {
     padding: .55rem 1.1rem;
@@ -228,6 +230,7 @@ p, li {
     transition: transform .15s, box-shadow .15s;
 }
 
+.getfirefox:hover,
 .cta:hover {
     color: #fff;
     text-decoration: none;
@@ -246,7 +249,7 @@ p, li {
     gap: 0 2.5rem;
     align-items: start;
     width: 100%;
-    max-width: 78rem;
+    max-width: 1100px;
     margin: 0 auto;
     padding: 2rem 1.5rem 4rem;
 }
@@ -425,7 +428,9 @@ p, li {
     background: var(--footer-bg);
     border-top: 4px solid;
     border-image: var(--rainbow) 1;
-    padding: 1.5rem;
+    /* Texte aligné sur la grille 1100 px des autres sites (1100 - 2 × 1.5rem),
+       tout en gardant le fond sombre pleine largeur. */
+    padding: 1.5rem max(1.5rem, calc((100% - 1052px) / 2));
     font-size: .9rem;
     text-align: center;
 }
@@ -468,13 +473,14 @@ p, li {
     #header {
         position: static;
         gap: .25rem .75rem;
-        padding: .5rem 1rem;
+        padding: .4rem 1rem;
     }
 
     .mozfrtext {
         font-size: 1.25rem;
     }
 
+    .getfirefox,
     .cta {
         padding: .35rem .8rem;
         font-size: .8rem;
@@ -484,10 +490,20 @@ p, li {
     #nav-main {
         order: 3;
         flex: 0 0 100%;
+        min-width: 0;
     }
 
     #nav-main ul {
-        justify-content: flex-start;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        gap: 0;
+        overflow-x: auto;
+    }
+
+    #nav-main a {
+        padding: .3rem .5rem;
+        font-size: .85rem;
+        white-space: nowrap;
     }
 }
 
