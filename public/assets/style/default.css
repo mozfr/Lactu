@@ -75,6 +75,8 @@
         #e31c2a 80%
     );
 
+    --title-gradient: linear-gradient(90deg, #ff4f5e, #6d1f80);
+
     --font-ui: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --font-title: "Zilla Slab", Inter, Georgia, serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
@@ -92,6 +94,7 @@
         --border: #322c45;
         --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 8px 24px -8px rgb(0 0 0 / 60%);
         --footer-bg: #0c0a12;
+        --title-gradient: linear-gradient(90deg, #ff6b78, #c98ce6);
     }
 }
 
@@ -261,6 +264,33 @@ p, li {
     text-decoration: none;
     transform: translateY(-2px);
     box-shadow: 0 8px 20px -6px rgb(109 31 128 / 60%);
+}
+
+/* Site title
+*******************************************************************************/
+
+.banner {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 0;
+}
+
+.site-title {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    letter-spacing: -.02em;
+}
+
+.site-title a {
+    background: var(--title-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.site-title a:hover {
+    text-decoration: none;
 }
 
 /* Layout
@@ -488,6 +518,10 @@ p, li {
         padding-inline: 1rem;
     }
 
+    .banner {
+        padding-inline: 1rem;
+    }
+
     #sidebar {
         position: static;
         margin-bottom: 1rem;
@@ -499,6 +533,10 @@ p, li {
         position: static;
         gap: .25rem .75rem;
         padding: .4rem 1rem;
+    }
+
+    .banner {
+        padding-top: 1.25rem;
     }
 
     .mozfrtext {
