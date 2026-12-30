@@ -14,5 +14,5 @@
         </header>
 
         <header class="banner">
-            <h1 class="site-title"><a href="<?php echo h(safe_url($PlanetConfig->getUrl())); ?>"><?php echo h($PlanetConfig->getName()); ?></a></h1>
+            <h1 class="site-title"><a href="<?php echo h(safe_url($PlanetConfig->getUrl())); ?>">Planète Mozilla francophone</a></h1>
         </header>
